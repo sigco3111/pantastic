@@ -30,7 +30,7 @@ export const ui = {
   setDay(day, wd, wx, antojo, se = '') {
     $('#dc-day').textContent = day; $('#dc-wd').textContent = wd; $('#dc-se').textContent = se; $('#dc-wx').innerHTML = WX[wx] || WX.sol;
     const l = $('#leaf'); l.classList.remove('flip'); void l.offsetWidth; l.classList.add('flip');
-    $('#dc-antojo').innerHTML = antojo ? `Hoy se lleva ${img(antojo)}<b>${BREADS[antojo].n}</b>` : '';
+    $('#dc-antojo').innerHTML = antojo ? `오늘의 인기 ${img(antojo)}<b>${BREADS[antojo].n}</b>` : '';
   },
   setTime(min) {
     const h = Math.floor(min / 60), m = Math.floor(min % 60 / 10) * 10;

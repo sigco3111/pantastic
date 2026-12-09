@@ -16,8 +16,8 @@ function put(k, v) {
 const clean = (S) => { const c = JSON.parse(JSON.stringify(S)); delete c.mid; return c; };
 
 export const saves = {
-  defName: (i) => NAMES[i] || 'Libreta',
-  nameOf: (S, i) => (S && S.name) || NAMES[i] || 'Libreta',
+  defName: (i) => NAMES[i] || '공책',
+  nameOf: (S, i) => (S && S.name) || NAMES[i] || '공책',
   cur() { const c = Number(localStorage.getItem(CUR)); return c >= 0 && c < SLOTS ? c : 0; },
   setCur(i) { try { localStorage.setItem(CUR, String(i)); } catch { /* da igual */ } },
   /** La partida única de antes pasa a ser la primera libreta. */
