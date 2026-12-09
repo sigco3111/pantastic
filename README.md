@@ -1,13 +1,53 @@
-# 🥖 Pantastic!
+# 🥖 Pantastic! 한글판
 
-El obrador de Pan. Un juego cozy en 3D: amasa, fermenta, hornea en horno de leña y despacha a los vecinos del pueblo de Migas, que guardan las recetas de la abuela.
+팬의 빵 공방. 아기자기한 3D 제빵 게임: 반죽하고, 발효시키고, 장작 화덕에 굽고, 할머니의 레시피를 간직한 미가스 마을 이웃들에게 빵을 팔아 보세요.
 
-**Jugar:** https://gavilanbe.github.io/pantastic/
+**플레이:** https://sigco3111.github.io/pantastic/
 
-- WASD para moverse, E para todo lo demás, L abre la libreta, B cuelga el «Vuelvo enseguida».
-- Diez panes, siete vecinos, colmado con precios que cambian cada día, obras para ampliar el obrador y la plaza, leña, buzón y un final: la Hornada.
-- three.js, sin assets externos: modelos, texturas, iconos y música están hechos por código.
+이 저장소는 [gavilanbe/pantastic](https://github.com/gavilanbe/pantastic)의 **비공식 한국어 번역판**입니다. 원작에는 별도 라이선스가 없어, 원작자 표기와 함께 공개 포크로 배포합니다. 원작자가 요청하면 비공개로 전환합니다. 원문 README는 [README.es.md](README.es.md)에 그대로 있습니다.
 
-En local: `npm install` y `node tools/serve.mjs` (o doble clic en `Jugar-Pantastic.command`).
+## 조작
 
-Hecho con Claude Fable 5.2.
+- **WASD** 움직이기, **E** 행동(거의 모든 상호작용), **L** 공책 열기
+- **B** 「금방 돌아와요」 팻말 걸기(가게 쉬기), **R** 라디오, **M** 소리 끄기, **Q** 공책 열기(타이틀 화면)
+- 반죽 미니게임: **A/D**로 밀기, **E** 길게 눌러 노란 구간에서 놓기
+
+## 구현 시스템
+
+- **제빵 사이클**: 반죽(타이밍 미니게임: 콤보, 판정 3단계) → 발효(발효기) → 장작 화덕 굽기(불 세기 관리, 황금 구간 판정) → 진열대 진열 → 손님 응대. 칼집 내기와 토핑(텃밭·채집 재료 20종)으로 품질과 가격이 올라갑니다.
+- **빵 12종**: 바게트 바, 호가사, 모예테, 호밀빵, 씨앗 통밀빵, 올리브 치아바타, 호두빵, 브리오슈, 초코 소라빵, 여름 코카, 호박빵, 오나다 로스카. 레시피 카드는 이웃과의 인연으로 해금됩니다.
+- **이웃 7명**: 라나 할머니, 테호, 브링코, 차르카, 푸아, 사르사, 울룰라르 선생. 호감(하트) 시스템, 선물 취향 4단계(제일 좋아해/좋아해/그저 그래/싫어해), 생일 이벤트(선물 효과 세 배), 인연 보상 대사.
+- **마을 생활**: 텃밭(작물 8종, 물 주기, 퇴비, 계절 제한), 산·강 채집(6종), 낚시(5종, 저녁·비 조건, 크기 기록), 벌통(하루 꿀 한 병).
+- **달력책(알마나케)**: 7페이지 수집 과제(봄·여름·가을·겨울·강·화덕·찬장). 페이지마다 보상(밭 확장, 낚싯대, 도장, 토핑 노트 등), 완성 시 할머니의 편지와 금색 목도리.
+- **주간 이벤트**: 수요일 골목 시장(보따리상 돈 트라스토, 철 지난 물건 구입·매입 20% 우대), 금요일 어시장(생선값 ×1.5), 토요일 장날(바구니 콘테스트: 동/은/금 메달과 상금).
+- **경영 성장**: 명성 7단계(판매가 보너스), 공사 12종(텃밭, 두 번째 화덕, 방앗간, 분수 등), 기술 숙련 6종 5단계(화덕·철판·발효·진열대·명성·장작), 직원 5명 고용(반죽 기계 포함), 일당 정산.
+- **라디오**: 다이얼을 돌려 잡는 채널 7개(낮/저녁 곡, 신호 세기와 잡음 시뮬레이션), 업적으로 해금되는 유령 채널.
+- **업적 40개**, 세이브 공책 3권(아침 되감기, 파일 내보내기/가져오기, 이름 바꾸기, 표지 사진).
+- **계절과 날씨**: 28일 = 1년(7일 × 4계절). 계절이 바뀌면 맞지 않는 작물은 시들고, 비 오는 날엔 단빵이 잘 팔립니다.
+- **엔딩**: 오나다 축제(로스카 8개 납품)로 이어지는 피날레.
+
+## 기술
+
+- **three.js 단독**, 외부 에셋 제로: 캐릭터·건물·소품 모델, 텍스처, 아이콘, 음악까지 전부 코드로 생성(Canvas2D 텍스처 + 절차적 모델링).
+- **월드 렌더링**: 곡면 왜곡 셰이더로 동네를 둥글게 말아 올린 화면, 시간대별 조명, 비·바람·모닥불 파티클.
+- **오디오**: 녹음 효과음(snd/) + WebAudio 합성 예비(6/8박자 테마 「마사 마드레」). 라디오 음악은 위치 기반 필터·볼륨 믹스.
+- **한글화 작업 내용**:
+  - 한글 웹폰트 **Jua**(제목·표지)와 **Gaegu**(손글씨)를 OFL 라이선스로 동봉(fonts/). Canvas fillText에는 폰트명을 명시하고, DOM에는 @font-face 스택에 추가.
+  - 스페인어 문법 의존 코드를 한국어에 맞게 재작성: 계절 이름 비교, el/la 관사 분기, 어순(「~개」), 주인공 성별 변환 로직(팬→이자르트).
+  - 집 표지판, 메뉴판, 이정표, 로고 리본 등 Canvas 텍스처 문자열 전량 한글화.
+
+## 로컬 실행
+
+`npm install` 후 `node tools/serve.mjs` (또는 `Jugar-Pantastic.command` 더블클릭).
+
+## 실행 화면
+
+| 빵 공방 | 마을 광장 | 공책(레시피) |
+| --- | --- | --- |
+| ![빵 공방](docs/capturas/title.png) | ![마을 광장](docs/capturas/plaza.png) | ![공책](docs/capturas/book.png) |
+
+## 크레딧
+
+- 원작: [gavilanbe](https://github.com/gavilanbe) (Made with Claude Fable 5.2)
+- 한국어 번역: Instinct (sigco3111)
+- 폰트: Jua, Gaegu (SIL Open Font License 1.1, © The Jua/Gaegu Project Authors)
