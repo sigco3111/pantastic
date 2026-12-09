@@ -18,7 +18,7 @@ export function openRadio({ R, isOpen, apply, sfx, eve, onClose }) {
       <div class="rd-row">
         <div class="rd-grille">${'<i></i>'.repeat(9)}</div>
         <div class="rd-face"><div class="rd-eye"><i></i></div><div class="rd-scale"><div class="rd-ticks">${ticks.join('')}</div><div class="rd-marks"></div><div class="rd-needle"></div></div><div class="rd-fm">FM · <span id="rd-f"></span> MHz</div></div>
-        <div class="rd-knobs"><button class="rd-knob" id="rd-knob" title="Girar el dial"><i></i></button><button class="rd-pow" id="rd-pow" title="Encender o apagar (X)"><i></i></button></div>
+        <div class="rd-knobs"><button class="rd-knob" id="rd-knob" title="다이얼 돌리기"><i></i></button><button class="rd-pow" id="rd-pow" title="켜기/끄기 (X)"><i></i></button></div>
       </div>
       <div class="rd-label"><i class="tape"></i><div id="rd-txt"></div><span class="rd-seal">튜닝 완료!</span></div>
       <div class="rd-presets" id="rd-pre"></div>

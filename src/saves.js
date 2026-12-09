@@ -2,7 +2,7 @@
 // y la posibilidad de llevársela en un archivo a otro ordenador.
 export const SLOTS = 3;
 const KEY = (i) => 'pantastic-s' + i, SHOT = (i) => 'pantastic-shot' + i, CUR = 'pantastic-cur', OLD = 'pantastic-v1', BIN = 'pantastic-bin';
-const NAMES = ['La libreta roja', 'La libreta verde', 'La libreta azul'];
+const NAMES = ['빨간 공책', '초록 공책', '파란 공책'];
 const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const valid = (r) => !!(r && r.S && r.S.v === 1);
 /** Escribe sin romper la partida si el navegador se queda sin sitio: antes de rendirse suelta las fotos y las mañanas viejas. */

@@ -1,14 +1,14 @@
 // Catálogo del sonido grabado (snd/*.mp3, generado con tools/sonido.mjs): nombre para la página de escucha y número de tomas.
 // Las tomas de pasos y de amasado se alternan solas; en el resto se usa una, la de PICK (o la que elijas en escucha.html).
 export const SFX_LIST = {
-  step_wood: ['Paso en madera', 3, 1], step_stone: ['Paso en adoquín', 3, 1], step_grass: ['Paso en hierba', 3, 1], squish: ['Amasar', 3, 1],
-  place: ['Dejar la bandeja', 2], pick: ['Coger la bandeja', 2], coin: ['Monedas en la caja', 2], buy: ['Caja registradora', 2], ding: ['Aviso del horno', 2], tick: ['Toque de madera', 2],
-  bell: ['Campanilla de la puerta', 2], page: ['Página de la libreta', 2], stamp: ['Sello', 2], poof: ['Puñado de harina', 2], whoosh: ['Movimiento rápido', 2], fire: ['Leña al fuego', 2], quack: ['Pato', 2],
-  no: ['«No se puede»', 2], pop: ['Aparece algo', 2], perfect: ['Perfecto', 2], good: ['Bien', 2], meh: ['Regular', 2], heart: ['Cariño', 2], fanfare: ['Logro', 2], day: ['Buenos días', 2],
-  sweep: ['Barrer', 2], cut: ['Greñar', 2], knock: ['Llamar a la puerta', 2], splash: ['Caña al agua', 2],
+  step_wood: ['나무 위 발소리', 3, 1], step_stone: ['돌길 발소리', 3, 1], step_grass: ['풀밭 발소리', 3, 1], squish: ['반죽하기', 3, 1],
+  place: ['철판 내려놓기', 2], pick: ['철판 들기', 2], coin: ['동전 소리', 2], buy: ['금전등록기', 2], ding: ['화덕 알림', 2], tick: ['나무 톡', 2],
+  bell: ['문 방울', 2], page: ['공책 페이지', 2], stamp: ['도장', 2], poof: ['밀가루 한 줌', 2], whoosh: ['빠른 움직임', 2], fire: ['장작 넣기', 2], quack: ['오리', 2],
+  no: ['「안 돼」', 2], pop: ['무언가 나타남', 2], perfect: ['완벽', 2], good: ['좋아', 2], meh: ['그저 그래', 2], heart: ['호감', 2], fanfare: ['업적', 2], day: ['좋은 아침', 2],
+  sweep: ['쓸기', 2], cut: ['칼집 내기', 2], knock: ['노크', 2], splash: ['낚싯대 찌퐁', 2],
 };
-export const AMB_LIST = { amb_day: 'Pueblo de mañana', amb_eve: 'Atardecer con grillos', amb_rain: 'Lluvia', amb_wind: 'Viento', amb_fire: 'Fuego del horno', amb_fountain: 'Fuente', amb_river: 'Río' };
-export const MUS_LIST = { mus_title: 'Título', mus_day: 'Radio Migas · mañana', mus_day2: 'Swing del Colmado · 1', mus_eve: 'Radio Migas · atardecer', mus_fiesta: 'La Hornada', mus_swing: 'Swing del Colmado · 2', mus_molino: 'Onda Molino', mus_fonda: 'Fonda FM', mus_nocturno: 'Nocturno', mus_charanga: 'La Charanga' };
+export const AMB_LIST = { amb_day: '아침의 마을', amb_eve: '귀뚜라미 우는 저녁', amb_rain: '비', amb_wind: '바람', amb_fire: '화덕 불', amb_fountain: '분수', amb_river: '강' };
+export const MUS_LIST = { mus_title: '타이틀', mus_day: '미가스 라디오 · 아침', mus_day2: '잡화점 스윙 · 1', mus_eve: '미가스 라디오 · 저녁', mus_fiesta: '오나다', mus_swing: '잡화점 스윙 · 2', mus_molino: '방앗간 물결', mus_fonda: '주막 FM', mus_nocturno: '야상곡', mus_charanga: '라 차랑가' };
 /** Toma elegida de cada efecto (a o b). */
 export const PICK = { place: 'b', coin: 'b', bell: 'b', quack: 'b', no: 'b' };
 /** Volumen relativo de cada efecto, para que los pasos no tapen la campanilla. */

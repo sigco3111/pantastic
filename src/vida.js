@@ -178,18 +178,18 @@ function openTrasto() {
   }; draw();
 }
 function feriaScore() {
-  const R = c.R, rows = bagIds().map(id => ({ icon: XI.item[id], n: ITEMS[id].n, pts: inSeasonItem(id) && id !== 'miel' ? 2 : 1, note: inSeasonItem(id) && id !== 'miel' ? 'de temporada' : '' }));
-  Object.keys(R.shelf).filter(id => R.shelf[id].some(l => l.q === 3 && !l.old && !l.burnt)).slice(0, 4).forEach(id => rows.push({ icon: ICON[id], n: BREADS[id].n, pts: 1, note: 'pan de ★★★' }));
+  const R = c.R, rows = bagIds().map(id => ({ icon: XI.item[id], n: ITEMS[id].n, pts: inSeasonItem(id) && id !== 'miel' ? 2 : 1, note: inSeasonItem(id) && id !== 'miel' ? '제철' : '' }));
+  Object.keys(R.shelf).filter(id => R.shelf[id].some(l => l.q === 3 && !l.old && !l.burnt)).slice(0, 4).forEach(id => rows.push({ icon: ICON[id], n: BREADS[id].n, pts: 1, note: '★★★짜리 빵' }));
   const tot = rows.reduce((a, r) => a + r.pts, 0); let tier = 0; RIBBON.forEach((rb, i) => { if (rb && tot >= rb.at) tier = i; }); return { rows, tot, tier };
 }
 function openFeria() {
   const S = c.S, R = c.R, sc = feriaScore(), se = seIdx(), best = S.ribbon[se] || 0, done = S.ribbonDay === S.day; sfx('page');
   const sh = ui.modal(`<button class="x">✕</button><h2>바구니 콘테스트 · ${SE_N[se]} 장날</h2><div class="sub">울룰라르 선생이 내놓은 걸 점수로 매겨: 주머니 속 품목 하나당 1점, 제철이면 2점. 진열대의 ★★★짜리 빵 하나당 추가 1점. 가져가진 않고 보기만 해. ${RIBBON[1].at}점 동메달, ${RIBBON[2].at}점 은메달, ${RIBBON[3].at}점 금메달.</div>
     <div class="feria"><div class="fcol scroll">${sc.rows.length ? sc.rows.map((r, i) => `<div class="frow" style="animation-delay:${(0.15 + i * 0.09).toFixed(2)}s"><img src="${r.icon}" alt=""><span>${r.n}${r.note ? ` <small>${r.note}</small>` : ''}</span><b>+${r.pts}</b></div>`).join('') : '<div class="empty">오늘은 내놓을 게 없어.</div>'}</div>
-    <div class="fres"><div class="pic"><img src="${XI.face.ulular[sc.tier ? 'happy' : 'idle']}" alt=""></div><div class="ftot">${sc.tot}<small>puntos</small></div>${sc.tier ? `<div class="rib" style="--rc:${RIBBON[sc.tier].c}">${RIBBON[sc.tier].n}</div><div class="ds">${RIBBON[sc.tier].coins} ${coin} y +${RIBBON[sc.tier].rep} ♥</div>` : `<div class="ds">Te faltan ${RIBBON[1].at - sc.tot} para el bronce.</div>`}
+    <div class="fres"><div class="pic"><img src="${XI.face.ulular[sc.tier ? 'happy' : 'idle']}" alt=""></div><div class="ftot">${sc.tot}<small>점</small></div>${sc.tier ? `<div class="rib" style="--rc:${RIBBON[sc.tier].c}">${RIBBON[sc.tier].n}</div><div class="ds">${RIBBON[sc.tier].coins} ${coin}에 +${RIBBON[sc.tier].rep} ♥</div>` : `<div class="ds">동메달까지 ${RIBBON[1].at - sc.tot}점 더.</div>`}
     ${done ? '<span class="sealed" style="font-size:15px">출품 완료</span>' : `<button class="btn ${sc.tier ? 'main' : ''}" id="f-go" ${sc.tier ? '' : 'disabled'}>바구니 출품</button>`}<div class="ds">${SE_N[se]} 최고 기록: ${best ? RIBBON[best].n : '아직 없음'}</div></div></div>`, 'paper');
   sh.querySelector('.x').onclick = () => ui.closeModal(); const go = sh.querySelector('#f-go');
-  if (go) go.onclick = () => { const rb = RIBBON[sc.tier]; S.ribbonDay = S.day; S.ribbon[se] = Math.max(best, sc.tier); S.money += rb.coins; S.total.earned += rb.coins; R.today.zurron = (R.today.zurron || 0) + rb.coins; ui.setMoney(S.money, true); c.addRep(rb.rep); ui.closeModal(); sfx('fanfare'); c.pan.act('joy'); c.pan.say('wow', 2); burst('confetti', W.evSpot[0], 2.4, W.evSpot[1], 70, { spread: 2 }); ui.toast(`${ii('calabaza')} ${rb.n} en la feria de ${SE_N[se]}: +${rb.coins} <span class="coin sm"></span>`, 'gold'); c.checkLogros(); c.save(); };
+  if (go) go.onclick = () => { const rb = RIBBON[sc.tier]; S.ribbonDay = S.day; S.ribbon[se] = Math.max(best, sc.tier); S.money += rb.coins; S.total.earned += rb.coins; R.today.zurron = (R.today.zurron || 0) + rb.coins; ui.setMoney(S.money, true); c.addRep(rb.rep); ui.closeModal(); sfx('fanfare'); c.pan.act('joy'); c.pan.say('wow', 2); burst('confetti', W.evSpot[0], 2.4, W.evSpot[1], 70, { spread: 2 }); ui.toast(`${ii('calabaza')} ${SE_N[se]} 장날에서 ${rb.n}: +${rb.coins} <span class="coin sm"></span>`, 'gold'); c.checkLogros(); c.save(); };
 }
 
 // ---------- el almanaque ----------
@@ -232,7 +232,7 @@ export function vidaTab(tab, redraw) {
       detail(pg) {
         const A = ALM[pg], ok = !!S.rw[A.rw];
         return `<div class="det"><div class="big"><div class="blue"><img src="${icon(pg)}" alt=""></div><div><h3>페이지: ${A.n}</h3><div class="ds">${pg === 'horno' ? '서로 다른 빵 셋, 각각 ★★★짜리 조각이 진열대에 있어야 해.' : pg === 'despensa' ? '할머니 찬장에 늘 있던 것들, 그리고 마을 돼지저금통에 넣을 한 줌.' : pg === 'rio' ? '부두 앞에서 헤엄치는 다섯 녀석. 어떤 건 저녁에만 나와.' : `${A.n}에 미가스가 주는 것들. 계절을 놓치면 수요일에 돈 트라스토가 가져와.`}</div></div></div>
-          <div class="lbl">Hay que traer</div><div class="slots">${A.need.map((nd, k) => { const got = almSlot(pg, k), can = canDeliver(pg, k), given = (S.alm[pg] || [])[k], pic = nd === 'oro' ? '<span class="coin"></span>' : nd === 'pan3' ? `<img src="${typeof given === 'string' ? ICON[given] : ICON.barra}" ${got ? '' : 'style="filter:brightness(0) opacity(.2)"'} alt="">` : `<img src="${XI.item[nd]}" ${got || S.seen[nd] ? '' : 'style="filter:brightness(0) opacity(.2)"'} alt="">`, nm = nd === 'oro' ? `${ALM_ORO} monedas` : nd === 'pan3' ? (typeof given === 'string' ? BREADS[given].n : 'Un pan de ★★★') : S.seen[nd] || got ? ITEMS[nd].n : '???'; return `<button class="slot ${got ? 'got' : can ? 'can' : ''}" data-k="${k}" ${can ? '' : 'disabled'}>${pic}<b>${nm}</b><small>${got ? 'entregado' : can ? 'entregar' : nd === 'oro' ? 'te faltan ' + (ALM_ORO - S.money) : nd === 'pan3' ? 'ninguno a la vista' : 'no llevas'}</small></button>`; }).join('')}</div>
+          <div class="lbl">가져올 것</div><div class="slots">${A.need.map((nd, k) => { const got = almSlot(pg, k), can = canDeliver(pg, k), given = (S.alm[pg] || [])[k], pic = nd === 'oro' ? '<span class="coin"></span>' : nd === 'pan3' ? `<img src="${typeof given === 'string' ? ICON[given] : ICON.barra}" ${got ? '' : 'style="filter:brightness(0) opacity(.2)"'} alt="">` : `<img src="${XI.item[nd]}" ${got || S.seen[nd] ? '' : 'style="filter:brightness(0) opacity(.2)"'} alt="">`, nm = nd === 'oro' ? `${ALM_ORO}코인` : nd === 'pan3' ? (typeof given === 'string' ? BREADS[given].n : '★★★짜리 빵 하나') : S.seen[nd] || got ? ITEMS[nd].n : '???'; return `<button class="slot ${got ? 'got' : can ? 'can' : ''}" data-k="${k}" ${can ? '' : 'disabled'}>${pic}<b>${nm}</b><small>${got ? '전달함' : can ? '전달하기' : nd === 'oro' ? (ALM_ORO - S.money) + '코인 더' : nd === 'pan3' ? '보이는 게 없어' : '안 가져왔어'}</small></button>`; }).join('')}</div>
           <div class="lbl">Lo que devuelve</div><div style="display:flex;align-items:center;gap:14px;min-height:60px">${ok ? '<span class="sealed">CONSEGUIDO</span>' : ''}<div><b style="font-size:18px">${A.rn}</b><div class="ds" style="font:700 16px var(--hand);color:var(--soft)">${A.rd}</div></div></div>
           <div class="from"><span>달력책: <b>${pagesDone()}/${ALM_ORDER.length}</b></span><span style="margin-left:auto">${almDone() ? '완성. 목도리는 네 거야.' : '다 채우면 할머니가 남긴 글이 나와.'}</span></div></div>`;
       },
@@ -261,7 +261,7 @@ export function vidaStartDay(first, r) {
     S.plots.forEach((p, i) => { if (!p) return; if (!plotSeason(p.c, i)) { S.plots[i] = null; lost++; return; } if (!p.r) { if (p.w) p.d++; else dry++; if (p.d >= needOf(p)) { p.r = true; ready++; } } p.w = false; });
     if (S.rw.colmena) S.hive = Math.min(6, (S.hive || 0) + 1);
     if (lost) setTimeout(() => ui.toast(`계절이 바뀌어 밭 ${lost}개가 마르고 말았어`), 7000);
-    const rc = S.plots.find(p => p?.r)?.c; if (ready && rc) setTimeout(() => { sfx('good'); ui.toast(`${ii(rc)} En el huerto hay ${ready} ${ready === 1 ? 'bancal listo' : 'bancales listos'} para cosechar`, 'good'); }, 5600);
+    const rc = S.plots.find(p => p?.r)?.c; if (ready && rc) setTimeout(() => { sfx('good'); ui.toast(`${ii(rc)} 텃밭에 ${ready}개 밭이 수확을 기다려`, 'good'); }, 5600);
     else if (dry && S.up.huerto) setTimeout(() => ui.toast('어제 텃밭에 물을 못 줬어: 마른 건 안 자라'), 5600);
   }
   S.nightDay = S.day;
@@ -297,21 +297,21 @@ export function vidaAction(px, pz, carry) {
     let bi = -1, bd = 1.35; W.plots.forEach((p, i) => { if (!plotOpen(i)) return; const d = Math.hypot(px - p.x, pz - p.z); if (d < bd) { bd = d; bi = i; } });
     if (bi >= 0) {
       const s = S.plots[bi], p = W.plots[bi], pos = [p.x, 1.55, p.z], face = Math.atan2(p.x - px, p.z - pz), mk = (o) => ({ pos, ...o, fn: () => { c.pan.yawTo = face; o.fn(); } });
-      if (!s) return mk({ text: 'Sembrar', fn: () => openSeeds(bi) });
+      if (!s) return mk({ text: '심기', fn: () => openSeeds(bi) });
       if (s.r) return mk({ text: `${ITEMS[s.c].n} 수확`, fn: () => harvest(bi) });
       if (!s.w) return mk({ text: `${ITEMS[s.c].n}에 물 주기`, fn: () => water(bi) });
-      if ((S.compost || 0) > 0 && !s.f) return mk({ text: `Echar abono (tienes ${S.compost})`, fn: () => fertilize(bi) });
+      if ((S.compost || 0) > 0 && !s.f) return mk({ text: `퇴비 뿌리기 (보유 ${S.compost})`, fn: () => fertilize(bi) });
       const left = needOf(s) - s.d; return { pos, ok: false, text: `${ITEMS[s.c].n}: 물 줬어. ${left === 1 ? '내일이면 돼' : `${left}밤 더`}`, fn: () => sfx('no') };
     }
     if (S.rw.colmena && near(Z.st.colmena, 1.5)) return S.hive > 0 ? { text: `꿀 거두기 (${S.hive})`, pos: [Z.st.colmena[0], 2.1, Z.st.colmena[1] - 0.9], fn: () => { const n = S.hive; S.hive = 0; give('miel', n); applyVida(); c.pan.act('joy'); sfx('perfect'); burst('spark', Z.st.colmena[0], 1.2, Z.st.colmena[1] - 0.6, 14, { color: 0xf2c14e }); ui.float(`+${n} 꿀`, Z.st.colmena[0], 2, Z.st.colmena[1], 'star'); c.checkLogros(); c.save(); } } : { text: '벌들이 일하고 있어. 내일 꿀이 생겨', ok: false, pos: [Z.st.colmena[0], 2.1, Z.st.colmena[1] - 0.9], fn: () => sfx('no') };
-    if (near(Z.st.caseta, 1.5)) return { text: 'Mirar el semillero', pos: [Z.st.caseta[0], 2.3, Z.st.caseta[1] - 0.8], fn: () => openSeeds(null) };
-    if (near(Z.st.salir, 1.2)) return { text: 'Volver al pueblo', pos: [Z.st.salir[0], 1.2, Z.st.salir[1]], fn: () => c.travel(null) };
+    if (near(Z.st.caseta, 1.5)) return { text: '씨앗 상자 보기', pos: [Z.st.caseta[0], 2.3, Z.st.caseta[1] - 0.8], fn: () => openSeeds(null) };
+    if (near(Z.st.salir, 1.2)) return { text: '마을로 돌아가기', pos: [Z.st.salir[0], 1.2, Z.st.salir[1]], fn: () => c.travel(null) };
     return null;
   }
   if (R.zone) return null;
-  if (R.trasto && trasto && near(W.evSpot, 2.5)) return { text: 'Ver la manta de Don Trasto', pos: [trasto.x, 2.4, trasto.z], fn: openTrasto, cust: { ch: trasto } };
-  if (R.feria && near(W.evSpot, 2.4)) return { text: S.ribbonDay === S.day ? 'Concurso de cestas: ya presentada' : 'Presentar la cesta al concurso', pos: [W.evSpot[0], 2.2, W.evSpot[1]], fn: openFeria };
-  if (near(W.travel.huerta, 1.5)) return S.up.huerto ? { text: carry ? 'Al huerto, con las manos libres' : 'Entrar al huerto', ok: !carry, pos: [W.travel.huerta[0], 1.9, W.travel.huerta[1] - 0.5], fn: () => carry ? sfx('no') : c.travel('huerta') } : (c.lvl() >= 1 ? { text: 'El huerto de la abuela, lleno de zarzas. Encarga la obra en la libreta', ok: false, pos: [W.travel.huerta[0], 1.9, W.travel.huerta[1] - 0.5], fn: () => sfx('no') } : null);
+  if (R.trasto && trasto && near(W.evSpot, 2.5)) return { text: '돈 트라스토의 보따리 보기', pos: [trasto.x, 2.4, trasto.z], fn: openTrasto, cust: { ch: trasto } };
+  if (R.feria && near(W.evSpot, 2.4)) return { text: S.ribbonDay === S.day ? '바구니 콘테스트: 출품 완료' : '콘테스트에 바구니 출품', pos: [W.evSpot[0], 2.2, W.evSpot[1]], fn: openFeria };
+  if (near(W.travel.huerta, 1.5)) return S.up.huerto ? { text: carry ? '손을 비우고 텃밭으로' : '텃밭으로 들어가기', ok: !carry, pos: [W.travel.huerta[0], 1.9, W.travel.huerta[1] - 0.5], fn: () => carry ? sfx('no') : c.travel('huerta') } : (c.lvl() >= 1 ? { text: '할머니의 텃밭, 가시덤불투성이. 공책에서 공사를 맡겨 봐', ok: false, pos: [W.travel.huerta[0], 1.9, W.travel.huerta[1] - 0.5], fn: () => sfx('no') } : null);
   return null;
 }
 /** Lo que espera mañana: se enseña en el cierre de caja. */
