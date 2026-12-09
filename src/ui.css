@@ -1,10 +1,12 @@
 @font-face { font-family: "Baloo 2"; src: url("../fonts/baloo2.woff2") format("woff2"); font-weight: 500 800; font-display: block; }
 @font-face { font-family: "Patrick Hand"; src: url("../fonts/patrickhand.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Jua"; src: url("../fonts/jua.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "Gaegu"; src: url("../fonts/gaegu.ttf") format("truetype"); font-display: block; }
 :root {
   --paper: #fdf4dc; --paper2: #f7e8c4; --kraft: #dcb98a; --kraft2: #c9a06c; --ink: #5a3a28; --soft: #9a7a62; --red: #e2664f; --red2: #b9483a;
   --gold: #f2b84b; --green: #5fae6e; --teal: #6fbfae; --line: #ead3a6; --wood: #c58a58; --wood2: #a36b42; --chalk: #3d5a4c; --shadow: rgba(100, 60, 25, .3);
-  --font: "Baloo 2", ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif;
-  --hand: "Patrick Hand", "Bradley Hand", "Noteworthy", "Chalkboard SE", "Marker Felt", var(--font);
+  --font: "Baloo 2", "Jua", ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif;
+  --hand: "Patrick Hand", "Gaegu", "Bradley Hand", "Noteworthy", "Chalkboard SE", "Marker Felt", var(--font);
   --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .32 0 0 0 0 .15 0 0 0 .1 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   --woodtex: repeating-linear-gradient(2deg, rgba(90, 45, 15, .09) 0 2px, transparent 2px 11px), repeating-linear-gradient(-1deg, rgba(255, 230, 190, .12) 0 1px, transparent 1px 17px);
 }
