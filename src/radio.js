@@ -20,23 +20,23 @@ export function openRadio({ R, isOpen, apply, sfx, eve, onClose }) {
         <div class="rd-face"><div class="rd-eye"><i></i></div><div class="rd-scale"><div class="rd-ticks">${ticks.join('')}</div><div class="rd-marks"></div><div class="rd-needle"></div></div><div class="rd-fm">FM · <span id="rd-f"></span> MHz</div></div>
         <div class="rd-knobs"><button class="rd-knob" id="rd-knob" title="Girar el dial"><i></i></button><button class="rd-pow" id="rd-pow" title="Encender o apagar (X)"><i></i></button></div>
       </div>
-      <div class="rd-label"><i class="tape"></i><div id="rd-txt"></div><span class="rd-seal">¡SINTONIZADA!</span></div>
+      <div class="rd-label"><i class="tape"></i><div id="rd-txt"></div><span class="rd-seal">튜닝 완료!</span></div>
       <div class="rd-presets" id="rd-pre"></div>
     </div>
     <div class="hint-keys"><span><kbd>A</kbd><kbd>D</kbd> girar el dial</span><span><kbd>1</kbd>–<kbd>7</kbd> emisoras encontradas</span><span><kbd>X</kbd> encender / apagar</span><span><kbd>E</kbd> cerrar</span></div>`, 'radio');
   const $ = (q) => sh.querySelector(q), needle = $('.rd-needle'), knob = $('#rd-knob i'), eye = $('.rd-eye i'), txt = $('#rd-txt'), bars = [...sh.querySelectorAll('.rd-grille i')], scale = $('.rd-scale');
   const held = new Set(); let vel = 0, target = null, raf = 0, last = performance.now(), lastTick = Math.round(R.f * 5), shown = '', alive = true, t = 0;
   const found = () => RADIO.filter(s => R.found[s.id] && isOpen(s));
-  const marks = () => { $('.rd-marks').innerHTML = RADIO.map(s => `<i class="${R.found[s.id] && isOpen(s) ? 'on' : isOpen(s) ? 'new' : 'lock'}" style="left:${pct(s.f)}"></i>`).join(''); const fs = found(); $('#rd-pre').innerHTML = RADIO.map((s) => { const i = fs.indexOf(s); return i >= 0 ? `<button class="rd-p" data-f="${s.f}"><kbd>${i + 1}</kbd>${s.n}</button>` : `<span class="rd-p no">${isOpen(s) ? '¿…? búscala' : '🔒'.replace('🔒', '<i class="lk"></i>') + (logro(s.need)?.[1] || '')}</span>`; }).join(''); sh.querySelectorAll('.rd-p[data-f]').forEach(b => b.onclick = () => { target = Number(b.dataset.f); sfx('tick'); }); };
+  const marks = () => { $('.rd-marks').innerHTML = RADIO.map(s => `<i class="${R.found[s.id] && isOpen(s) ? 'on' : isOpen(s) ? 'new' : 'lock'}" style="left:${pct(s.f)}"></i>`).join(''); const fs = found(); $('#rd-pre').innerHTML = RADIO.map((s) => { const i = fs.indexOf(s); return i >= 0 ? `<button class="rd-p" data-f="${s.f}"><kbd>${i + 1}</kbd>${s.n}</button>` : `<span class="rd-p no">${isOpen(s) ? '…? 찾아보자' : '🔒'.replace('🔒', '<i class="lk"></i>') + (logro(s.need)?.[1] || '')}</span>`; }).join(''); sh.querySelectorAll('.rd-p[data-f]').forEach(b => b.onclick = () => { target = Number(b.dataset.f); sfx('tick'); }); };
   const draw = () => {
     const a = radioAt(R.f, isOpen), on = !R.off; needle.style.left = pct(R.f); knob.style.transform = `rotate(${(R.f - F0) * 52}deg)`; $('#rd-f').textContent = R.f.toFixed(1); sh.classList.toggle('off', !on);
     eye.style.transform = `scale(${on ? 0.25 + a.sig * 0.75 : 0.1})`; eye.style.opacity = on ? 0.35 + a.sig * 0.65 : 0.15;
     let key, html;
     if (!on) { key = 'off'; html = '<small>apagada</small><b>Silencio de obrador</b><p>Solo el horno y la calle. Pulsa <kbd>X</kbd> para encenderla.</p>'; }
-    else if (a.st && a.sig > 0.62) { const s = a.st, song = (eve && s.song.eve) || s.song.day; key = s.id + (eve ? 'e' : 'd'); html = `<small>${s.f.toFixed(1)} FM</small><b>${s.n}</b><p>${s.tag}</p><em>♪ Suena «${song}»</em>`; }
-    else if (a.st) { key = 'weak'; html = '<small>casi…</small><b>Se oye algo entre el ruido</b><p>Afina un poco más el dial.</p>'; }
-    else if (a.ghost) { const l = logro(a.ghost.need); key = 'g' + a.ghost.id; html = `<small>${a.ghost.f.toFixed(1)} FM · aún no llega a Migas</small><b>Una música muy lejana…</b><p>Esta emisora se sintoniza con el logro <u>«${l ? l[1] : '?'}»</u>${l ? ': ' + l[2].toLowerCase() : ''}.</p>`; }
-    else { key = 'none'; html = '<small>fffshhh…</small><b>Por aquí no emite nadie</b><p>Sigue girando: hay ' + RADIO.length + ' emisoras repartidas por el dial.</p>'; }
+    else if (a.st && a.sig > 0.62) { const s = a.st, song = (eve && s.song.eve) || s.song.day; key = s.id + (eve ? 'e' : 'd'); html = `<small>${s.f.toFixed(1)} FM</small><b>${s.n}</b><p>${s.tag}</p><em>♪ 흘러나오는 곡 「${song}」</em>`; }
+    else if (a.st) { key = 'weak'; html = '<small>거의…</small><b>잡음 속에 뭔가 들려</b><p>다이얼을 조금 더 맞춰 봐.</p>'; }
+    else if (a.ghost) { const l = logro(a.ghost.need); key = 'g' + a.ghost.id; html = `<small>${a.ghost.f.toFixed(1)} FM · 아직 미가스엔 안 들려</small><b>아주 먼 곳의 음악…</b><p>이 방송은 업적 <u>「${l ? l[1] : '?'}」</u> 달성 시 잡혀${l ? ': ' + l[2] : ''}.</p>`; }
+    else { key = 'none'; html = '<small>치이익…</small><b>여기선 아무 방송도 안 잡혀</b><p>계속 돌려 봐: 다이얼 곳곳에 ' + RADIO.length + '개의 방송이 있어.</p>'; }
     if (key !== shown) { shown = key; txt.innerHTML = html; txt.classList.remove('in'); void txt.offsetWidth; txt.classList.add('in'); }
     if (on && a.st && a.sig > 0.97 && !R.found[a.st.id]) { R.found[a.st.id] = 1; R.last = a.st.id; sfx('perfect'); sfx('stamp'); sh.querySelector('.rd-label').classList.remove('hit'); void sh.offsetWidth; sh.querySelector('.rd-label').classList.add('hit'); marks(); }
     if (on && a.st && a.sig > 0.9) R.last = a.st.id;

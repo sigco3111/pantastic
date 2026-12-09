@@ -83,7 +83,7 @@ export const ui = {
   knead(show, beats = 6, title = '') { ui.show('#knead', show); if (show) { $('.k-dots').innerHTML = '<i></i>'.repeat(beats); $('.k-word').textContent = ''; $('.k-combo').textContent = ''; $('.k-title').textContent = title; $('.k-hold').classList.add('hide'); $('.k-stage').classList.remove('hide'); $('.k-dots').classList.remove('hide'); } },
   kneadTitle(t) { $('.k-title').textContent = t; },
   kneadRing(t, side) { const s = 210 - (210 - 122) * Math.min(1, t / 0.72) - Math.max(0, t - 0.72) * 170; const r = $('.k-ring'); r.style.width = r.style.height = Math.max(40, s) + 'px'; r.style.opacity = t < 0.05 ? 0 : 1; r.style.borderColor = Math.abs(t - 0.72) < 0.08 ? '#ffe27a' : '#fff'; $('.k-hand.l').classList.toggle('on', side === 'a'); $('.k-hand.r').classList.toggle('on', side === 'd'); $('.k-target b').textContent = side === 'a' ? '◀' : side === 'd' ? '▶' : ''; },
-  kneadHit(i, grade, side, combo) { const d = $('.k-dots').children[i]; if (d) d.className = grade; $('.k-word').textContent = { p: '¡Perfecto!', g: 'Bien', m: 'Casi…' }[grade]; const c = $('.k-target'), cl = side === 'a' ? 'hitl' : side === 'd' ? 'hitr' : 'hit'; c.classList.remove('hitl', 'hitr', 'hit'); void c.offsetWidth; c.classList.add(cl); const k = $('.k-combo'); k.textContent = combo > 1 ? '×' + combo : ''; k.classList.remove('pop'); void k.offsetWidth; k.classList.add('pop'); },
+  kneadHit(i, grade, side, combo) { const d = $('.k-dots').children[i]; if (d) d.className = grade; $('.k-word').textContent = { p: '완벽해!', g: '좋아', m: '아쉬워…' }[grade]; const c = $('.k-target'), cl = side === 'a' ? 'hitl' : side === 'd' ? 'hitr' : 'hit'; c.classList.remove('hitl', 'hitr', 'hit'); void c.offsetWidth; c.classList.add(cl); const k = $('.k-combo'); k.textContent = combo > 1 ? '×' + combo : ''; k.classList.remove('pop'); void k.offsetWidth; k.classList.add('pop'); },
   kneadHoldMode() { $('.k-stage').classList.add('hide'); $('.k-dots').classList.add('hide'); $('.k-hold').classList.remove('hide'); $('.k-word').textContent = ''; },
   kneadHold(v) { $('.k-hold i').style.width = Math.min(100, v * 100) + '%'; },
   kneadWord(t) { $('.k-word').textContent = t; },
@@ -98,7 +98,7 @@ export const ui = {
   saved(text = 'Guardado') { let e = $('#saved'); if (!e) { e = el('div', '', ''); e.id = 'saved'; $('#ui').append(e); } e.innerHTML = `<i></i>${text}`; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); },
   /** Selector de protagonista: un rótulo grande bajo el foco con el nombre de quien está delante, y el otro asomando a un lado para cambiar. */
   pick(heroes, { onSel, onGo, onBack }) {
-    const box = el('div', '', `<div class="pk-h">¿Quién enciende el horno?</div>
+    const box = el('div', '', `<div class="pk-h">누가 화덕에 불을 댈까?</div>
       <button class="pk-arrow l"><kbd>A</kbd><span class="pk-pic"><img alt=""></span><b></b></button><button class="pk-arrow r"><b></b><span class="pk-pic"><img alt=""></span><kbd>D</kbd></button>
       <div class="pk-plate"><i class="tape"></i><small class="pk-sub"></small><div class="pk-name"></div><div class="pk-quote"></div><div class="pk-tags"></div><button class="btn main"></button><span class="pk-seal"></span></div>
       <div class="pk-dots">${heroes.map(() => '<i></i>').join('')}</div>
@@ -107,7 +107,7 @@ export const ui = {
     const plate = box.querySelector('.pk-plate'), L = box.querySelector('.pk-arrow.l'), Rr = box.querySelector('.pk-arrow.r');
     const set = (k) => {
       const dir = k > sel ? 1 : -1; sel = k; const h = heroes[k], o = heroes[1 - k];
-      box.querySelector('.pk-sub').textContent = h.sub; box.querySelector('.pk-name').innerHTML = [...h.n].map((c, i) => `<span style="animation-delay:${i * 0.045}s">${c}</span>`).join(''); box.querySelector('.pk-quote').textContent = h.quote; box.querySelector('.pk-tags').innerHTML = h.tags.map((t, i) => `<span style="animation-delay:${0.15 + i * 0.07}s">${t}</span>`).join(''); plate.querySelector('.btn').innerHTML = `¡Al obrador con ${h.n}!`; box.querySelector('.pk-seal').textContent = h.seal;
+      box.querySelector('.pk-sub').textContent = h.sub; box.querySelector('.pk-name').innerHTML = [...h.n].map((c, i) => `<span style="animation-delay:${i * 0.045}s">${c}</span>`).join(''); box.querySelector('.pk-quote').textContent = h.quote; box.querySelector('.pk-tags').innerHTML = h.tags.map((t, i) => `<span style="animation-delay:${0.15 + i * 0.07}s">${t}</span>`).join(''); plate.querySelector('.btn').innerHTML = `${h.n}와 함께 공방으로!`; box.querySelector('.pk-seal').textContent = h.seal;
       plate.style.setProperty('--d', dir); plate.classList.remove('in'); void plate.offsetWidth; plate.classList.add('in'); box.dataset.sel = k;
       for (const [b, show] of [[L, k === 1], [Rr, k === 0]]) { b.classList.toggle('off', !show); b.querySelector('img').src = o.face; b.querySelector('b').textContent = o.n; }
       box.querySelectorAll('.pk-dots i').forEach((d, i) => d.classList.toggle('on', i === k));

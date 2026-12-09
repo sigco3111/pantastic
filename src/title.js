@@ -6,9 +6,9 @@ import { logoURL } from './logo.js';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const lvlOf = (S) => { let l = 0; REP.forEach((r, i) => { if ((S.rep || 0) >= r.at) l = i; }); return l; };
-const played = (s = 0) => { const m = Math.round(s / 60); return m < 1 ? 'recién empezada' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min'; };
-const ago = (t) => { if (!t) return ''; const m = (Date.now() - t) / 60000; return m < 2 ? 'ahora mismo' : m < 60 ? `hace ${Math.round(m)} min` : m < 60 * 24 ? `hace ${Math.round(m / 60)} h` : m < 60 * 48 ? 'ayer' : `hace ${Math.round(m / 1440)} días`; };
-const when = (day) => `${DIAS[(day - 1) % 7]} de ${SEASONS[Math.floor(((day - 1) % 28) / 7)].n}`;
+const played = (s = 0) => { const m = Math.round(s / 60); return m < 1 ? '방금 시작' : m < 60 ? m + '분' : Math.floor(m / 60) + '시간 ' + String(m % 60).padStart(2, '0') + '분'; };
+const ago = (t) => { if (!t) return ''; const m = (Date.now() - t) / 60000; return m < 2 ? '방금' : m < 60 ? `${Math.round(m)}분 전` : m < 60 * 24 ? `${Math.round(m / 60)}시간 전` : m < 60 * 48 ? '어제' : `${Math.round(m / 1440)}일 전`; };
+const when = (day) => `${SEASONS[Math.floor(((day - 1) % 28) / 7)].n} · ${DIAS[(day - 1) % 7]}`;
 
 export function openTitle({ onPlay, sfx, faces = {} }) {
   const t = document.getElementById('title'); t.classList.remove('hide'); t.classList.add('libros');
@@ -17,30 +17,30 @@ export function openTitle({ onPlay, sfx, faces = {} }) {
 
   const cover = (i) => {
     const r = saves.read(i);
-    if (!r) return `<div class="lib lib-c${i} empty" data-i="${i}"><div class="cover"><div class="rings"></div><div class="plus">+</div><b class="nw">Libreta nueva</b><small>Un obrador desde cero:<br>eliges quién lo lleva</small></div><div class="acts"><button class="btn main go">Encender el horno</button></div></div>`;
+    if (!r) return `<div class="lib lib-c${i} empty" data-i="${i}"><div class="cover"><div class="rings"></div><div class="plus">+</div><b class="nw">새 공책</b><small>처음부터 시작하는 빵 공방:<br>누가 맡을지 골라 봐</small></div><div class="acts"><button class="btn main go">화덕에 불 붙이기</button></div></div>`;
     const S = r.S, l = lvlOf(S), shot = saves.getShot(i), hist = saves.mornings(i).reverse();
     return `<div class="lib lib-c${i}" data-i="${i}">
       <div class="inside"><div class="in-h">${esc(saves.nameOf(S, i))}</div>
-        <div class="in-l">Volver a una mañana</div>
-        ${hist.length ? hist.map(h => `<button class="row rw" data-day="${h.day}"><span>Día ${h.day} · ${DIAS[(h.day - 1) % 7]}</span><em>${h.money} <i class="coin sm"></i></em></button>`).join('') : '<div class="none">Aún no hay mañanas guardadas</div>'}
-        <div class="in-l">La libreta</div>
-        <button class="row cp" ${saves.free() < 0 ? 'disabled' : ''}><span>Copiarla en otra</span><em>⧉</em></button>
-        <button class="row ex"><span>Llevármela en un archivo</span><em>⇩</em></button>
-        <button class="row del"><span>Tirarla (mantén)</span><em>✕</em></button>
+        <div class="in-l">아침으로 되돌아가기</div>
+        ${hist.length ? hist.map(h => `<button class="row rw" data-day="${h.day}"><span>${h.day}일차 · ${DIAS[(h.day - 1) % 7]}</span><em>${h.money} <i class="coin sm"></i></em></button>`).join('') : '<div class="none">아직 저장된 아침이 없어</div>'}
+        <div class="in-l">공책 관리</div>
+        <button class="row cp" ${saves.free() < 0 ? 'disabled' : ''}><span>다른 공책에 복사</span><em>⧉</em></button>
+        <button class="row ex"><span>파일로 가져가기</span><em>⇩</em></button>
+        <button class="row del"><span>버리기 (길게 눌러)</span><em>✕</em></button>
       </div>
       <div class="cover"><div class="rings"></div>
-        <div class="label" title="Cambiar el nombre"><small>Obrador</small><b>${esc(saves.nameOf(S, i))}</b><i class="pen">✎</i></div>
-        <div class="photo ${shot ? '' : 'no'}">${shot ? `<img src="${shot}" alt="">` : '<span>sin foto todavía</span>'}<i class="tape"></i>${faces[S.hero || 'pan'] ? `<span class="who"><img src="${faces[S.hero || 'pan']}" alt=""></span>` : ''}</div>
-        <div class="stats"><span class="mleaf"><em>día</em><b>${S.day}</b></span><span class="st"><i class="coin sm"></i>${S.money}</span><span class="st lv"><i class="ros">${l + 1}</i>nivel</span></div>
-        <div class="foot"><b>${esc(S.hero === 'isart' ? REP[l].n.replace('Maestra panadera', 'Maestro panadero') : REP[l].n)}</b><br>${when(S.day)} · ${(S.recipes || []).length} de ${BREAD_ORDER.length} fichas<br>${played(S.played)} · ${ago(S.last)}</div>
+        <div class="label" title="이름 바꾸기"><small>공방</small><b>${esc(saves.nameOf(S, i))}</b><i class="pen">✎</i></div>
+        <div class="photo ${shot ? '' : 'no'}">${shot ? `<img src="${shot}" alt="">` : '<span>아직 사진 없음</span>'}<i class="tape"></i>${faces[S.hero || 'pan'] ? `<span class="who"><img src="${faces[S.hero || 'pan']}" alt=""></span>` : ''}</div>
+        <div class="stats"><span class="mleaf"><em>일차</em><b>${S.day}</b></span><span class="st"><i class="coin sm"></i>${S.money}</span><span class="st lv"><i class="ros">${l + 1}</i>레벨</span></div>
+        <div class="foot"><b>${esc(REP[l].n)}</b><br>${when(S.day)} · 레시피 카드 ${(S.recipes || []).length}/${BREAD_ORDER.length}<br>${played(S.played)} · ${ago(S.last)}</div>
       </div>
-      <div class="acts"><button class="btn main go">Seguir horneando</button><button class="btn sm more">Abrir</button></div>
+      <div class="acts"><button class="btn main go">빵 굽기 계속하기</button><button class="btn sm more">Abrir</button></div>
     </div>`;
   };
   const draw = (anim) => {
-    t.innerHTML = `<img class="logo" src="${logoURL()}" alt="Pantastic!"><div class="libs-h">Las libretas de la abuela</div>
+    t.innerHTML = `<img class="logo" src="${logoURL()}" alt="Pantastic!"><div class="libs-h">할머니의 공책들</div>
       <div class="libs ${anim ? 'in' : ''}">${[0, 1, 2].slice(0, SLOTS).map(cover).join('')}</div>
-      <div class="tfoot"><span><kbd>A</kbd><kbd>D</kbd> elegir</span><span><kbd>E</kbd> jugar</span><span><kbd>Q</kbd> abrir la libreta</span><button class="tlink" id="t-imp">Traer una libreta de otro ordenador</button><input type="file" id="t-file" accept=".pan,.json,application/json" hidden></div>
+      <div class="tfoot"><span><kbd>A</kbd><kbd>D</kbd> 고르기</span><span><kbd>E</kbd> 플레이</span><span><kbd>Q</kbd> 공책 열기</span><button class="tlink" id="t-imp">다른 컴퓨터에서 공책 가져오기</button><input type="file" id="t-file" accept=".pan,.json,application/json" hidden></div>
       <div class="tbin hide"></div>`;
     t.querySelectorAll('.lib').forEach(e => {
       const i = Number(e.dataset.i);
@@ -48,19 +48,19 @@ export function openTitle({ onPlay, sfx, faces = {} }) {
       e.querySelector('.cover').onclick = (ev) => { if (ev.target.closest('.label') && saves.read(i)) return rename(i); if (sel !== i) { sel = i; mark(); fx('tick'); } else if (open === i) toggle(i); else play(i); };
       e.querySelector('.go').onclick = () => play(i);
       const more = e.querySelector('.more'); if (more) more.onclick = () => toggle(i);
-      e.querySelectorAll('.rw').forEach(b => b.onclick = () => { if (!b.dataset.sure) { e.querySelectorAll('.rw').forEach(x => { delete x.dataset.sure; x.classList.remove('sure'); }); b.dataset.sure = 1; b.classList.add('sure'); b.querySelector('span').textContent = `¿Volver al día ${b.dataset.day}? Pulsa otra vez`; fx('tick'); return; } if (saves.rewind(i, Number(b.dataset.day))) { fx('page'); play(i); } });
-      const cp = e.querySelector('.cp'); if (cp) cp.onclick = () => { const j = saves.copy(i); if (j < 0) return fx('no'); fx('stamp'); open = -1; sel = j; draw(); note('Libreta copiada'); };
-      const ex = e.querySelector('.ex'); if (ex) ex.onclick = () => { saves.export(i); fx('page'); note('Archivo descargado: ábrelo con «Traer una libreta» en el otro ordenador'); };
+      e.querySelectorAll('.rw').forEach(b => b.onclick = () => { if (!b.dataset.sure) { e.querySelectorAll('.rw').forEach(x => { delete x.dataset.sure; x.classList.remove('sure'); }); b.dataset.sure = 1; b.classList.add('sure'); b.querySelector('span').textContent = `${b.dataset.day}일차로 돌아갈까? 한 번 더 눌러`; fx('tick'); return; } if (saves.rewind(i, Number(b.dataset.day))) { fx('page'); play(i); } });
+      const cp = e.querySelector('.cp'); if (cp) cp.onclick = () => { const j = saves.copy(i); if (j < 0) return fx('no'); fx('stamp'); open = -1; sel = j; draw(); note('공책을 복사했어'); };
+      const ex = e.querySelector('.ex'); if (ex) ex.onclick = () => { saves.export(i); fx('page'); note('파일을 내려받았어: 다른 컴퓨터에서 「공책 가져오기」로 열어 줘'); };
       const del = e.querySelector('.del'); if (del) hold(del, () => { saves.remove(i); fx('whoosh'); open = -1; e.classList.add('torn'); setTimeout(() => { draw(); bin(); }, 380); });
     });
     t.querySelector('#t-imp').onclick = () => t.querySelector('#t-file').click();
-    t.querySelector('#t-file').onchange = async (ev) => { const f = ev.target.files[0]; if (!f) return; const j = saves.import(await f.text()); if (j === -2) { fx('no'); return note('Ese archivo no es una libreta de Pantastic!'); } if (j === -1) { fx('no'); return note('No queda hueco: tira o exporta antes una libreta'); } fx('fanfare'); sel = j; open = -1; draw(); note('Libreta traída'); };
+    t.querySelector('#t-file').onchange = async (ev) => { const f = ev.target.files[0]; if (!f) return; const j = saves.import(await f.text()); if (j === -2) { fx('no'); return note('그 파일은 Pantastic! 공책이 아니야'); } if (j === -1) { fx('no'); return note('자리가 없어: 공책을 하나 버리거나 파일로 내보내 줘'); } fx('fanfare'); sel = j; open = -1; draw(); note('공책을 가져왔어'); };
     mark();
   };
-  const mark = () => t.querySelectorAll('.lib').forEach(e => { const i = Number(e.dataset.i); e.classList.toggle('sel', i === sel); e.classList.toggle('open', i === open); const m = e.querySelector('.more'); if (m) m.textContent = i === open ? 'Cerrar' : 'Abrir'; });
+  const mark = () => t.querySelectorAll('.lib').forEach(e => { const i = Number(e.dataset.i); e.classList.toggle('sel', i === sel); e.classList.toggle('open', i === open); const m = e.querySelector('.more'); if (m) m.textContent = i === open ? '닫기' : '열기'; });
   const toggle = (i) => { if (!saves.read(i)) return; open = open === i ? -1 : i; sel = i; mark(); fx('page'); };
   const note = (txt) => { const b = t.querySelector('.tbin'); clearTimeout(binT); b.innerHTML = `<span>${txt}</span>`; b.classList.remove('hide'); binT = setTimeout(() => b.classList.add('hide'), 4200); };
-  const bin = () => { const b = t.querySelector('.tbin'); clearTimeout(binT); b.innerHTML = '<span>Libreta tirada a la papelera</span><button class="btn sm">Deshacer</button>'; b.classList.remove('hide'); b.querySelector('button').onclick = () => { const j = saves.undo(); if (j >= 0) { fx('good'); sel = j; draw(); } }; binT = setTimeout(() => { b.classList.add('hide'); saves.clearBin(); }, 9000); };
+  const bin = () => { const b = t.querySelector('.tbin'); clearTimeout(binT); b.innerHTML = '<span>공책을 버렸어</span><button class="btn sm">되돌리기</button>'; b.classList.remove('hide'); b.querySelector('button').onclick = () => { const j = saves.undo(); if (j >= 0) { fx('good'); sel = j; draw(); } }; binT = setTimeout(() => { b.classList.add('hide'); saves.clearBin(); }, 9000); };
   /** Botón que hay que mantener pulsado: se va llenando y, si se suelta antes, no pasa nada. */
   const hold = (b, done) => {
     let raf = 0, t0 = 0; const stop = () => { cancelAnimationFrame(raf); raf = 0; b.style.setProperty('--h', 0); };

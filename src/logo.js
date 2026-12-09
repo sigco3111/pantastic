@@ -49,7 +49,7 @@ export function logoCanvas() {
   g.save(); g.translate(W / 2, 592); g.rotate(0.012);
   g.fillStyle = '#c9a06a'; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * 400, -26); g.lineTo(d * 520, -14); g.lineTo(d * 484, 26); g.lineTo(d * 520, 66); g.lineTo(d * 400, 54); g.fill(); g.strokeStyle = '#5a2416'; g.lineWidth = 9; g.stroke(); }
   g.beginPath(); g.roundRect(-440, -48, 880, 98, 22); g.fillStyle = '#fff3d6'; g.fill(); g.strokeStyle = '#5a2416'; g.lineWidth = 11; g.stroke();
-  g.font = `900 46px ${FONT}`; g.textAlign = 'center'; g.fillStyle = '#7a3b22'; g.fillText('EL OBRADOR DE PAN · HORNO DE LEÑA', 0, 18, 820);
+  g.font = '900 46px "Jua", ' + FONT; g.textAlign = 'center'; g.fillStyle = '#7a3b22'; g.fillText('팬의 빵 공방 · 장작 화덕', 0, 18, 820);
   g.restore();
   return cv;
 }

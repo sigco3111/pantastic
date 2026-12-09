@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="es">
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pantastic! · Sala de escucha</title>
+<title>Pantastic! · 소리 감상실</title>
 <link rel="stylesheet" href="src/ui.css">
 <style>
   html, body { overflow: auto; height: auto; user-select: auto; }
@@ -25,12 +25,12 @@
 </head>
 <body>
 <main>
-  <h1>Sala de escucha<small>Todo el sonido grabado de Pantastic!. En los efectos con dos tomas, pulsa para oír y marca «usar» en la que prefieras: el juego abierto en este mismo navegador la usa desde ese momento. Los pasos y el amasado alternan sus tomas solos.</small></h1>
+  <h1>소리 감상실<small>Pantastic!의 녹음된 소리 전부. 두 테이크가 있는 효과음은 눌러서 듣고 마음에 드는 쪽에 「사용」을 표시해: 이 브라우저에서 열린 게임이 그 순간부터 그 테이크를 써. 발소리와 반죽 소리는 테이크가 저절로 번갈아 나와.</small></h1>
   <h2>Efectos</h2><div class="grid" id="sfx"></div>
   <h2>Ambientes en bucle</h2><div class="grid long" id="amb"></div>
-  <h2>La radio y la música</h2><div class="grid long" id="mus"></div>
+  <h2>라디오와 음악</h2><div class="grid long" id="mus"></div>
 </main>
-<div id="bar"><span id="count"></span><button class="btn main" id="copy">Copiar mi elección</button><button class="btn" id="reset">Volver a las tomas A</button></div>
+<div id="bar"><span id="count"></span><button class="btn main" id="copy">내 선택 복사</button><button class="btn" id="reset">A 테이크로 되돌리기</button></div>
 <script type="module">
 import { SFX_LIST, AMB_LIST, MUS_LIST, PICK } from './src/snd.js';
 const KEY = 'pantastic-snd-pick'; let picks = {}; try { picks = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { }
@@ -40,13 +40,13 @@ const draw = () => {
   const box = document.getElementById('sfx'); box.innerHTML = '';
   for (const [id, [name, n, mix]] of Object.entries(SFX_LIST)) {
     const c = el('div', 'snd', `<b>${name}</b><div class="row"></div>`), row = c.querySelector('.row'), sel = picks[id] || PICK[id] || 'a';
-    for (let i = 0; i < n; i++) { const v = 'abc'[i], t = el('span', 'take' + (mix ? ' mix' : '') + (!mix && v === sel ? ' on' : ''), `<button class="play">▶ Toma ${v.toUpperCase()}</button><button class="use">${v === sel ? '✓ en uso' : 'usar'}</button>`); t.querySelector('.play').onclick = () => play(id + '_' + v); t.querySelector('.use').onclick = () => { picks[id] = v; localStorage.setItem(KEY, JSON.stringify(picks)); play(id + '_' + v); draw(); }; row.append(t); }
+    for (let i = 0; i < n; i++) { const v = 'abc'[i], t = el('span', 'take' + (mix ? ' mix' : '') + (!mix && v === sel ? ' on' : ''), `<button class="play">▶ 테이크 ${v.toUpperCase()}</button><button class="use">${v === sel ? '✓ 사용 중' : '사용'}</button>`); t.querySelector('.play').onclick = () => play(id + '_' + v); t.querySelector('.use').onclick = () => { picks[id] = v; localStorage.setItem(KEY, JSON.stringify(picks)); play(id + '_' + v); draw(); }; row.append(t); }
     box.append(c);
   }
-  const ch = Object.entries(picks).filter(([k, v]) => v !== (PICK[k] || 'a')).length; document.getElementById('count').textContent = ch ? `${ch} ${ch === 1 ? 'toma cambiada' : 'tomas cambiadas'} respecto a lo publicado` : 'Todo como está publicado';
+  const ch = Object.entries(picks).filter(([k, v]) => v !== (PICK[k] || 'a')).length; document.getElementById('count').textContent = ch ? `원본에서 ${ch}개 테이크를 바꿨어` : '전부 원본 그대로';
 };
 for (const [box, list] of [['amb', AMB_LIST], ['mus', MUS_LIST]]) for (const [id, name] of Object.entries(list)) document.getElementById(box).append(el('div', 'snd', `<b>${name}</b><audio controls loop preload="none" src="snd/${id}.mp3"></audio>`));
-document.getElementById('copy').onclick = async (e) => { const all = {}; for (const id in SFX_LIST) if (!SFX_LIST[id][2]) all[id] = picks[id] || PICK[id] || 'a'; await navigator.clipboard.writeText('Elección de sonidos de Pantastic: ' + JSON.stringify(all)); e.target.textContent = '¡Copiada! Pégasela a Claude'; setTimeout(() => e.target.textContent = 'Copiar mi elección', 2200); };
+document.getElementById('copy').onclick = async (e) => { const all = {}; for (const id in SFX_LIST) if (!SFX_LIST[id][2]) all[id] = picks[id] || PICK[id] || 'a'; await navigator.clipboard.writeText('Pantastic 소리 선택: ' + JSON.stringify(all)); e.target.textContent = '복사했어! Claude에게 붙여 넣어 줘'; setTimeout(() => e.target.textContent = '내 선택 복사', 2200); };
 document.getElementById('reset').onclick = () => { picks = {}; localStorage.removeItem(KEY); draw(); };
 draw();
 </script>
