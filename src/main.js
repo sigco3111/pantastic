@@ -102,61 +102,61 @@ function startDay(first = false) {
   if (S.day === 1 && R.spawns.length) { R.spawns[0].t = T_OPEN + 75; if (R.spawns[0].nb !== 'lana') { const i = R.spawns.findIndex(s => s.nb === 'lana'); if (i > 0) [R.spawns[0].nb, R.spawns[i].nb, R.spawns[0].seed, R.spawns[i].seed] = [R.spawns[i].nb, R.spawns[0].nb, R.spawns[i].seed, R.spawns[0].seed]; } }
   // que nunca se quede sin poder hornear: si ni con lo que hay ni con el monedero sale una hornada, Tejo fía
   const short = (id) => Object.entries(BREADS[id].ing).reduce((a, [k, q]) => a + Math.max(0, q - (S.ing[k] || 0)) * ingPrice(k), 0);
-  if (Math.min(...S.recipes.map(short)) > S.money) { S.ing.harina = Math.max(S.ing.harina || 0, 4); S.ing.levadura = Math.max(S.ing.levadura || 0, 2); setTimeout(() => ui.toast(`${face('tejo')} Tejo te ha fiado harina. «Ya me lo pagarás en pan.»`, 'good'), 2600); }
+  if (Math.min(...S.recipes.map(short)) > S.money) { S.ing.harina = Math.max(S.ing.harina || 0, 4); S.ing.levadura = Math.max(S.ing.levadura || 0, 2); setTimeout(() => ui.toast(`${face('tejo')} 테호가 밀가루를 외상으로 줬어. "빵으로 갚아라."`, 'good'), 2600); }
   if (S.staff.lenador && !first) { S.wood += 5; refreshWood(); }
   R.madre = S.madreBuff === S.day; R.repT = [12.5 * 60, 16.5 * 60];
   setDucklings(S.ducklings || 0); R.espino = false; if (espino) scene.remove(espino.root);
-  if (S.day > 1 && (S.day - 1) % 28 === 0 && !first && S.yearDay !== S.day) { S.yearDay = S.day; S.years = (S.years || 0) + 1; setTimeout(() => { sfx('fanfare'); burst('confetti', pan.x, 2, pan.z, 60); ui.toast(`Año ${S.years + 1} en Migas. La solera se nota: todo tu pan vale un 3 % más`, 'gold'); }, 6000); }
+  if (S.day > 1 && (S.day - 1) % 28 === 0 && !first && S.yearDay !== S.day) { S.yearDay = S.day; S.years = (S.years || 0) + 1; setTimeout(() => { sfx('fanfare'); burst('confetti', pan.x, 2, pan.z, 60); ui.toast(`미가스 ${S.years + 1}년 차. 세월의 맛이 나: 네 빵 값이 3% 올라`, 'gold'); }, 6000); }
   const se = season(); R.cheap = se.cheap; setSeason(se); R.fair = wd === 6; R.fondaWant = sellable.filter(x => x !== 'rosca')[Math.floor(r() * Math.max(1, sellable.filter(x => x !== 'rosca').length))] || 'hogaza';
-  for (const [sn, bid] of [['verano', 'coca'], ['otoño', 'calabaza']]) if (se.n === sn && !S.recipes.includes(bid) && !first) setTimeout(() => { if (mode === 'play' && !ui.modalOpen) unlock(bid, `la feria de ${sn}`); else S.recipes.push(bid); }, 9000); R.fxT = 0; if (se.n === 'invierno' && R.weather === 'lluvia') R.weather = 'nubes';
+  for (const [sn, bid] of [['여름', 'coca'], ['가을', 'calabaza']]) if (se.n === sn && !S.recipes.includes(bid) && !first) setTimeout(() => { if (mode === 'play' && !ui.modalOpen) unlock(bid, `${sn} 장날`); else S.recipes.push(bid); }, 9000); R.fxT = 0; if (se.n === '겨울' && R.weather === 'lluvia') R.weather = 'nubes';
   ui.setDay(S.day, DIAS[wd], R.weather, antojo, se.n); ui.setMoney(S.money); updRep();
-  if ((S.day - 1) % 7 === 0 && S.day > 1 && !first) setTimeout(() => { sfx('fanfare'); ui.toast(`Empieza ${se.n === 'invierno' || se.n === 'verano' || se.n === 'otoño' ? 'el ' : 'la '}${se.n}: se llevan ${se.up.filter(x => S.recipes.includes(x)).map(x => BREADS[x].n.toLowerCase()).join(' y ') || 'los panes de siempre'}; ${ING[se.cheap].n.toLowerCase()} a buen precio`, 'gold'); }, 4800);
+  if ((S.day - 1) % 7 === 0 && S.day > 1 && !first) setTimeout(() => { sfx('fanfare'); ui.toast(`${se.n} 시작! 요즘 잘 나가는 빵: ${se.up.filter(x => S.recipes.includes(x)).map(x => BREADS[x].n).join(', ') || '늘 먹는 빵'}. ${ING[se.cheap].n} 세일 중`, 'gold'); }, 4800);
   // encargos del día
   R.orders = []; if (S.day >= 3) { const who = NEIGH_ORDER.filter(id => S.met[id]); const cnt = 1 + (L >= 3 ? 1 : 0) + (bond('charca', 3) ? 1 : 0); if (bond('charca', 3) && who.includes('charca')) { who.splice(who.indexOf('charca'), 1); who.unshift('charca'); } for (let i = 0; i < cnt && who.length; i++) { const w = who.splice(i === 0 && bond('charca', 3) && who[0] === 'charca' ? 0 : Math.floor(r() * who.length), 1)[0], favs = NEIGH[w].favs.filter(f => S.recipes.includes(f)), bread = favs.length ? favs[Math.floor(r() * favs.length)] : sellable[Math.floor(r() * sellable.length)], n = Math.min(batchN() + 2, 3 + Math.floor(r() * 3) + (L > 3 ? 1 : 0)), by = i ? 18.5 : 16; if (bread === 'rosca') continue; R.orders.push({ who: w, bread, n, by, pay: Math.round(priceOf(bread) * n * 1.4 * (bond('charca', 5) ? 1.2 : 1)), done: false, late: false }); } if (R.orders.length) setTimeout(() => orderIntro(R.orders[0]), 6400); } drawOrders();
   const lines = [];
-  if (antojo) lines.push('Hoy se lleva: ' + BREADS[antojo].n);
-  lines.push(wk === 'lluvia' ? 'Día de lluvia: apetece dulce' : wd === 6 ? `Feria de ${season().n}: ¡medio pueblo!` : wk === 'viento' ? 'Sopla el viento del molino' : 'Buen día para hornear');
-  if (S.recipes.includes('rosca') && !S.fiesta) lines.push('8 roscas al atardecer', '= ¡la Hornada!');
-  else if (S.fiesta) lines.push(S.day - (S.lastFiesta || 0) >= 7 ? 'Otra Hornada: 8 roscas hoy' : `Hornada en ${7 - (S.day - S.lastFiesta)} días`);
-  else lines.push(`Recetas: ${S.recipes.length} de ${BREAD_ORDER.length}`);
-  if (R.orders.length) { lines.length = Math.min(lines.length, 2); for (const o of R.orders) lines.push(`${NEIGH[o.who].n}: ${o.n} ${BREADS[o.bread].pl}`); }
+  if (antojo) lines.push('오늘의 인기: ' + BREADS[antojo].n);
+  lines.push(wk === 'lluvia' ? '비 오는 날: 단게 당겨' : wd === 6 ? `${season().n} 장날: 온 마을이 나와!` : wk === 'viento' ? '방앗간 바람이 불어' : '굽기 좋은 날');
+  if (S.recipes.includes('rosca') && !S.fiesta) lines.push('해 질 녘 로스카 8개', '= 오나다 축제!');
+  else if (S.fiesta) lines.push(S.day - (S.lastFiesta || 0) >= 7 ? '다시 오나다: 오늘 로스카 8개' : `오나다까지 ${7 - (S.day - S.lastFiesta)}일`);
+  else lines.push(`레시피: ${S.recipes.length}/${BREAD_ORDER.length}`);
+  if (R.orders.length) { lines.length = Math.min(lines.length, 2); for (const o of R.orders) lines.push(`${NEIGH[o.who].n}: ${BREADS[o.bread].pl} ${o.n}개`); }
   { const vl = vidaStartDay(first, r); if (vl.length) lines.splice(Math.min(1, lines.length), lines.length > 3 ? 1 : 0, ...vl); lines.length = Math.min(lines.length, 4); }
-  drawBoard('Día ' + S.day + ' · ' + DIAS[wd], lines);
+  drawBoard(S.day + '일차 · ' + DIAS[wd], lines);
   ui.rain(false); R.inHome = false; for (const id of MUE_ORDER) W.home.fur[id].visible = !!S.home[id];
 
   // mundo vivo: hallazgos, buzón, vecinos de paseo, Pipa en la plaza
   W.brb.visible = false; $('#brb').classList.add('hide'); refreshWood(); refreshSpare(); refreshDirt(); drawOferta();
   const spots = [...W.findSpots].sort(() => r() - 0.5).slice(0, bond('pua', 5) ? 5 : 4); W.findMesh.forEach((m, i) => { m.visible = i < spots.length; if (spots[i]) m.position.set(spots[i][0], 0.35, spots[i][1]); }); R.finds = spots.map((p, i) => ({ x: p[0], z: p[1], i }));
   const friends = NEIGH_ORDER.filter(id => S.met[id] && hearts(id) >= 1);
-  if (S.day > 1 && friends.length && (r() < 0.65 || bond('zarza', 3))) { const from = friends[Math.floor(r() * friends.length)], coins = r() < 0.4; R.mail = { from, text: CORREO[Math.floor(r() * CORREO.length)], gift: coins ? { coins: 4 + Math.floor(r() * 4) + hearts(from) * 2 } : { ing: ['levadura', 'harina', 'mantequilla', 'azucar', 'nueces'][Math.floor(r() * 5)], n: 2 + (hearts(from) > 2 ? 1 : 0) } }; setTimeout(() => ui.toast(`${face(from)} Hay carta en el buzón`, 'good'), 5200); }
+  if (S.day > 1 && friends.length && (r() < 0.65 || bond('zarza', 3))) { const from = friends[Math.floor(r() * friends.length)], coins = r() < 0.4; R.mail = { from, text: CORREO[Math.floor(r() * CORREO.length)], gift: coins ? { coins: 4 + Math.floor(r() * 4) + hearts(from) * 2 } : { ing: ['levadura', 'harina', 'mantequilla', 'azucar', 'nueces'][Math.floor(r() * 5)], n: 2 + (hearts(from) > 2 ? 1 : 0) } }; setTimeout(() => ui.toast(`${face(from)} 우체통에 편지가 와 있어`, 'good'), 5200); }
   const HANG = [[-12.6, 7.4], [-8, 9.4], [-7, 5], [2, 5.2], [5.6, 8.2], [10.5, 4.2], [13.8, 5.2], [-3, 4.2]];
   R.hang = HANG; R.routine = NEIGH_ORDER.filter(id => S.met[id] && NEIGH[id].lvl <= L).map(id => ({ nb: id, out: (8.2 + r() * 3.2) * 60, state: 'home' })); for (const b of W.benchSeats) b.used = null; for (const id of NEIGH_ORDER) if (nbChar[id]) { nbChar[id].root.position.y = 0; nbChar[id].sit = false; }
   if (!pipa) { pipa = makeChar(PIPA_LOOK); } pipa.x = W.pipaSpot[0]; pipa.z = W.pipaSpot[1]; pipa.yaw = pipa.yawTo = 0.3; R.pipa = S.day >= 2; if (R.pipa) scene.add(pipa.root); else scene.remove(pipa.root);
   ui.unanchor(R.fireG); R.fireG = ui.anchor('gauge flame', '<div class="fl"><i></i></div>', [6.2, 2.05, -4.6]); ui.unanchor(R.fermG); R.fermG = ui.anchor('gauge fdots', '<div class="fb"><i></i></div><div class="fb"><i></i></div><div class="fb"><i></i></div>', [3.0, 2.34, -4.95]); tweens.length = 0; for (const sl of [...W.fermSlots, ...W.ovenSlots]) sl.holder.position.set(...sl.p);
   pan.x = 1.6; pan.z = -2.6; pan.yawTo = pan.yaw = 0; pan.goto = null;
   $('#keys').classList.toggle('gone', S.day > 2);
-  if (!first && S.day === 2) setTimeout(() => ui.toast(`${face('pipa', 'happy')} Nuevo: por las mañanas Pipa está con su carro en la plaza, y vende más barato`, 'good'), 7600);
-  if (!S.radioTip) { S.radioTip = 1; setTimeout(() => ui.toast('<kbd>R</kbd> La música sale de la radio del obrador: con R giras el dial y buscas emisoras', 'good'), 16000); }
-  if (!S.perchaTip && S.day >= 2) { S.perchaTip = 1; setTimeout(() => ui.toast('Nuevo en la plaza: La Percha, un puesto con ropa, peinados y gorros para cambiar de aspecto', 'good'), 21000); }
-  if (!first && S.day === 2) setTimeout(() => ui.toast('<kbd>B</kbd> Nuevo: cuelga el «Vuelvo enseguida» y nadie se impacienta mientras das una vuelta', 'good'), 14500);
-  if (!first && S.day === 2) setTimeout(() => ui.toast('Nuevo: antes de hornear se greña el pan. Unos buenos cortes suben la calidad', 'good'), 18000);
-  if (!first && S.day === 3) setTimeout(() => ui.toast('Nuevo: desde hoy el horno pide leña. La leñera está fuera, a la derecha', 'good'), 8800);
-  if (!first && S.day === 2) setTimeout(() => ui.toast('Nuevo: por las afueras, el río y el molino brota lo de cada estación. Lo que cojas va al zurrón de la libreta', 'good'), 11000);
-  if (!first && S.day === 4) setTimeout(() => ui.toast('Nuevo: en la libreta, pestaña Taller, hay mejoras por niveles y equipo que contratar', 'good'), 7600);
+  if (!first && S.day === 2) setTimeout(() => ui.toast(`${face('pipa', 'happy')} 새 소식: 아침마다 피파가 광장에 수레를 펴. 더 싸게 팔아`, 'good'), 7600);
+  if (!S.radioTip) { S.radioTip = 1; setTimeout(() => ui.toast('<kbd>R</kbd> 음악은 빵 공방 라디오에서 나와: R로 다이얼을 돌려 채널을 찾아 봐', 'good'), 16000); }
+  if (!S.perchaTip && S.day >= 2) { S.perchaTip = 1; setTimeout(() => ui.toast('광장에 새 가게: 라 페르차. 옷·머리·모자로 차림을 바꿀 수 있어', 'good'), 21000); }
+  if (!first && S.day === 2) setTimeout(() => ui.toast('<kbd>B</kbd> 새 기능: "금방 돌아와요"를 걸어 두면 잠시 나가도 손님이 조급해하지 않아', 'good'), 14500);
+  if (!first && S.day === 2) setTimeout(() => ui.toast('새 기능: 굽기 전에 빵에 칼집을 내. 칼집을 잘 내면 품질이 올라', 'good'), 18000);
+  if (!first && S.day === 3) setTimeout(() => ui.toast('새 기능: 오늘부터 화덕에 장작이 필요해. 장작 더미는 밖 오른쪽', 'good'), 8800);
+  if (!first && S.day === 2) setTimeout(() => ui.toast('새 기능: 마을 외곽, 강가, 방앗간에 제철 채집물이 나. 주우면 공책의 주머니로 가', 'good'), 11000);
+  if (!first && S.day === 4) setTimeout(() => ui.toast('새 기능: 공책의 작업실 탭에 단계별 개선과 고용할 직원이 있어', 'good'), 7600);
   mode = R.reveal.length ? 'reveal' : 'play'; R.revT = 0; music('day'); ui.show('#hud', true);
-  if (!first) { ui.dayTitle('Día ' + S.day, `${DIAS[wd]} de ${season().n} · ${TIEMPO[wk].n.toLowerCase()}`); sfx('day'); }
+  if (!first) { ui.dayTitle(S.day + '일차', `${season().n} ${DIAS[wd]} · ${TIEMPO[wk].n}`); sfx('day'); }
   if (S.recipes.length >= 9 && !S.roscaLetter && NEIGH_ORDER.every(id => S.gave[id])) setTimeout(roscaLetter, 3400);
-  save(); if (!first && !TEST) setTimeout(() => ui.saved('Mañana guardada'), 3600);
+  save(); if (!first && !TEST) setTimeout(() => ui.saved('아침 저장 완료'), 3600);
 }
 function updRep() { const l = lvl(), a = REP[l].at, b = REP[l + 1]?.at, rn = renown(); ui.setRep(REP[l].n + (rn ? ' ' + '★'.repeat(Math.min(rn, 5)) + (rn > 5 ? '+' + (rn - 5) : '') : ''), b ? (S.rep - a) / (b - a) : rn >= 10 ? 1 : ((S.rep - a) % 400) / 400, l + 1 + rn); }
 function addRep(n, x, y, z) {
   if (n <= 0) return; const before = lvl(), rn0 = renown(); S.rep += n; R.today.rep += n; updRep();
-  if (renown() > rn0) setTimeout(() => { sfx('fanfare'); burst('confetti', pan.x, 1.8, pan.z, 40); ui.toast(`★ Renombre ${renown()}: todo el pan vale un 2 % más`, 'gold'); }, 700);
+  if (renown() > rn0) setTimeout(() => { sfx('fanfare'); burst('confetti', pan.x, 1.8, pan.z, 40); ui.toast(`★ 명성 ${renown()}: 모든 빵이 2% 더 비싸져`, 'gold'); }, 700);
   if (lvl() > before) setTimeout(() => {
     const l = lvl(); sfx('fanfare'); pan.act('joy'); pan.say('happy', 2); burst('confetti', pan.x, 1.8, pan.z, 40);
     const news = NEIGH_ORDER.filter(id => NEIGH[id].lvl === l).map(id => NEIGH[id].n);
-    ui.toast(`♥ Nivel ${l + 1}: ${REP[l].n}` + (news.length ? ` · Mañana vendrá ${news.join(' y ')}` : ''), 'gold');
-    if (UPG_ORDER.some(id => UPG[id].lvl === l)) setTimeout(() => ui.toast('Hay obras nuevas en la libreta', 'good'), 3200);
+    ui.toast(`♥ 레벨 ${l + 1}: ${REP[l].n}` + (news.length ? ` · 내일 ${news.join(', ')} 방문` : ''), 'gold');
+    if (UPG_ORDER.some(id => UPG[id].lvl === l)) setTimeout(() => ui.toast('공책에 새 공사가 있어', 'good'), 3200);
   }, 700);
 }
 
@@ -187,29 +187,29 @@ function refreshBaskets() {
       b.items.add(m);
     }
   }
-  for (const b of W.basketGroups) { const key = b.id ? b.id + priceOf(b.id) + (R.antojo === b.id) : ''; if (b.tagKey === key) continue; b.tagKey = key; b.tag.visible = !!b.id; if (!b.id) continue; const g = b.tagTex.userData.g; g.clearRect(0, 0, 128, 96); g.fillStyle = R.antojo === b.id ? '#ffe9a8' : '#fffdf5'; g.beginPath(); g.roundRect(3, 3, 122, 90, 12); g.fill(); g.strokeStyle = '#c98a5a'; g.lineWidth = 5; g.stroke(); g.fillStyle = '#7a4a2a'; g.textAlign = 'center'; g.font = '800 17px "Baloo 2", ui-rounded, "Arial Rounded MT Bold", sans-serif'; g.fillText(BREADS[b.id].n.replace('Pan de ', '').replace(' de aceitunas', '').replace(' de chocolate', '').replace(' de semillas', '').replace(' de la Hornada', ''), 64, 27, 112); g.font = '900 50px "Baloo 2", ui-rounded, "Arial Rounded MT Bold", sans-serif'; g.fillStyle = '#e2664f'; g.fillText(String(priceOf(b.id)), 52, 78); g.fillStyle = '#f5c33b'; g.beginPath(); g.arc(96, 62, 13, 0, 7); g.fill(); g.strokeStyle = '#c98a2a'; g.lineWidth = 3; g.stroke(); b.tagTex.needsUpdate = true; }
+  for (const b of W.basketGroups) { const key = b.id ? b.id + priceOf(b.id) + (R.antojo === b.id) : ''; if (b.tagKey === key) continue; b.tagKey = key; b.tag.visible = !!b.id; if (!b.id) continue; const g = b.tagTex.userData.g; g.clearRect(0, 0, 128, 96); g.fillStyle = R.antojo === b.id ? '#ffe9a8' : '#fffdf5'; g.beginPath(); g.roundRect(3, 3, 122, 90, 12); g.fill(); g.strokeStyle = '#c98a5a'; g.lineWidth = 5; g.stroke(); g.fillStyle = '#7a4a2a'; g.textAlign = 'center'; g.font = '800 17px "Jua", "Baloo 2", ui-rounded, sans-serif'; g.fillText(BREADS[b.id].n.replace('Pan de ', '').replace(' de aceitunas', '').replace(' de chocolate', '').replace(' de semillas', '').replace(' de la Hornada', ''), 64, 27, 112); g.font = '900 50px "Baloo 2", ui-rounded, "Arial Rounded MT Bold", sans-serif'; g.fillStyle = '#e2664f'; g.fillText(String(priceOf(b.id)), 52, 78); g.fillStyle = '#f5c33b'; g.beginPath(); g.arc(96, 62, 13, 0, 7); g.fill(); g.strokeStyle = '#c98a2a'; g.lineWidth = 3; g.stroke(); b.tagTex.needsUpdate = true; }
   ui.setShelf(R.shelf);
 }
 
 // ---------- hornada ----------
 function openRecipes() {
-  if (R.carry) return ui.toast('Tienes las manos ocupadas: deja la bandeja en el carro'), sfx('no');
+  if (R.carry) return ui.toast('손에 철판을 들고 있어: 운반차에 내려놔'), sfx('no');
   const tqs = toqueList(); let tq = null;
   const cards = S.recipes.map(id => {
     const b = BREADS[id], ok = canMake(id), miss = Object.entries(b.ing).filter(([k, n]) => (S.ing[k] || 0) < n).map(([k]) => ING[k].n.toLowerCase().replace('harina de ', '').replace('harina ', ''));
-    return `<button class="rcard ${ok ? '' : 'no'}" data-id="${id}">${R.antojo === id ? '<span class="hot">hoy se lleva</span>' : ''}<div class="nm">${b.n}</div><img class="b" src="${ICON[id]}" alt="">
+    return `<button class="rcard ${ok ? '' : 'no'}" data-id="${id}">${R.antojo === id ? '<span class="hot">오늘의 인기</span>' : ''}<div class="nm">${b.n}</div><img class="b" src="${ICON[id]}" alt="">
       <div class="need">${Object.entries(b.ing).map(([k, n]) => `<span class="nd ${(S.ing[k] || 0) < n ? 'miss' : ''}">${iimg(k)}<b>${n}</b></span>`).join('')}</div>
-      <div class="out">${ok ? `${batchN()} piezas · ${priceOf(id)} ${coin}` : 'Falta ' + miss.join(' y ')}</div>${ok && S.staff.amasadora && mastery(id) > 0 ? '<span class="mach">Q · a máquina</span>' : ''}</button>`;
+      <div class="out">${ok ? `${batchN()}개 · ${priceOf(id)} ${coin}` : '부족: ' + miss.join(', ')}</div>${ok && S.staff.amasadora && mastery(id) > 0 ? '<span class="mach">Q · 기계로</span>' : ''}</button>`;
   }).join('');
-  const sh = ui.modal(`<div class="head"><h2>¿Qué amasamos?</h2><div>Las fichas de la abuela. Lo que falte, al colmado.</div></div>${tqs.length ? `<div class="toques"><b>Un toque del zurrón</b><button class="tq on" data-tq="">sin nada</button>${tqs.map(t => `<button class="tq" data-tq="${t}">${ii(t)}${ITEMS[t].toque.n} <small>×${bagN(t)} · +${Math.round((toqueK(t) - 1) * 100)} %</small></button>`).join('')}</div>` : ''}<div class="rcards scroll">${cards}</div><div class="hint-keys"><span><kbd>A</kbd><kbd>D</kbd> elegir</span><span><kbd>E</kbd> amasar</span>${tqs.length ? '<span><kbd>T</kbd> toque</span>' : ''}<span><kbd>Esc</kbd> volver</span></div>`, 'board');
+  const sh = ui.modal(`<div class="head"><h2>뭘 반죽할까?</h2><div>할머니의 레시피 카드. 모자란 재료는 잡화점으로.</div></div>${tqs.length ? `<div class="toques"><b>주머니 토핑</b><button class="tq on" data-tq="">토핑 없음</button>${tqs.map(t => `<button class="tq" data-tq="${t}">${ii(t)}${ITEMS[t].toque.n} <small>×${bagN(t)} · +${Math.round((toqueK(t) - 1) * 100)} %</small></button>`).join('')}</div>` : ''}<div class="rcards scroll">${cards}</div><div class="hint-keys"><span><kbd>A</kbd><kbd>D</kbd> 고르기</span><span><kbd>E</kbd> 반죽</span>${tqs.length ? '<span><kbd>T</kbd> 토핑</span>' : ''}<span><kbd>Esc</kbd> 돌아가기</span></div>`, 'board');
   const picks = [...sh.querySelectorAll('.rcard')]; let sel = Math.max(0, picks.findIndex(p => !p.classList.contains('no')));
   const mark = () => picks.forEach((p, i) => p.classList.toggle('sel', i === sel)); mark();
-  const go = (p) => { if (p.classList.contains('no')) { sfx('no'); p.animate([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], { duration: 220 }); return; } if (tq && !toqueFits(tq, p.dataset.id)) { sfx('no'); return ui.toast(`${ii(tq)} Ese toque ${ITEMS[tq].toque.sweet ? 'solo pega con lo dulce' : 'no pega con lo dulce'}`); } ui.closeModal(); startKnead(p.dataset.id, tq); };
+  const go = (p) => { if (p.classList.contains('no')) { sfx('no'); p.animate([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], { duration: 220 }); return; } if (tq && !toqueFits(tq, p.dataset.id)) { sfx('no'); return ui.toast(`${ii(tq)} 그 토핑은 ${ITEMS[tq].toque.sweet ? '단 빵에만 어울려' : '단 빵엔 안 어울려'}`); } ui.closeModal(); startKnead(p.dataset.id, tq); };
   const setTq = (t) => { tq = t || null; sh.querySelectorAll('.tq').forEach(b => b.classList.toggle('on', (b.dataset.tq || null) === tq)); sfx('tick'); }; sh.querySelectorAll('.tq').forEach(b => b.onclick = () => setTq(b.dataset.tq));
   picks.forEach((p, i) => { p.onclick = () => go(p); p.onmouseenter = () => { if (sel !== i) { sel = i; mark(); sfx('tick'); } }; });
   const per = Math.max(1, Math.floor((sh.querySelector('.rcards').clientWidth - 20) / 192));
   ui.onKey = (k) => { if (k === 'arrowright' || k === 'd') sel = (sel + 1) % picks.length; else if (k === 'arrowleft' || k === 'a') sel = (sel + picks.length - 1) % picks.length; else if (k === 'arrowdown' || k === 's') sel = Math.min(picks.length - 1, sel + per); else if (k === 'arrowup' || k === 'w') sel = Math.max(0, sel - per); else if (k === 'e' || k === 'enter' || k === ' ') return go(picks[sel]); else if (k === 'q') return machine(picks[sel]); else if (k === 't' && tqs.length) return setTq([null, ...tqs][([null, ...tqs].indexOf(tq) + 1) % (tqs.length + 1)]); else return; sfx('tick'); mark(); picks[sel].scrollIntoView({ block: 'nearest' }); };
-  const machine = (p) => { const id = p.dataset.id, mt = tq && toqueFits(tq, id) ? tq : null; if (!p.querySelector('.mach')) return sfx('no'); ui.closeModal(); if (mt) useToque(mt); for (const [k, n] of Object.entries(BREADS[id].ing)) S.ing[k] -= n; sfx('whoosh'); pan.goto = { x: W.st.mesa.x, z: W.st.mesa.z, yaw: Math.PI }; W.mixerSpin = 1.4; setTimeout(() => { if (mode !== 'play' || R.carry) return; setCarry({ id, n: batchN(), stage: 'dough', knead: 0.68, tq: mt }); sfx('pick'); burst('flour', 1.65, 1.3, -5.2, 12); ui.toast(`<img src="${ICON._masa}" alt="">La amasadora ha hecho su parte`); }, 1400); };
+  const machine = (p) => { const id = p.dataset.id, mt = tq && toqueFits(tq, id) ? tq : null; if (!p.querySelector('.mach')) return sfx('no'); ui.closeModal(); if (mt) useToque(mt); for (const [k, n] of Object.entries(BREADS[id].ing)) S.ing[k] -= n; sfx('whoosh'); pan.goto = { x: W.st.mesa.x, z: W.st.mesa.z, yaw: Math.PI }; W.mixerSpin = 1.4; setTimeout(() => { if (mode !== 'play' || R.carry) return; setCarry({ id, n: batchN(), stage: 'dough', knead: 0.68, tq: mt }); sfx('pick'); burst('flour', 1.65, 1.3, -5.2, 12); ui.toast(`<img src="${ICON._masa}" alt="">반죽 기계가 할 일을 다 했어`); }, 1400); };
   sh.querySelectorAll('.mach').forEach(m => m.onclick = (e) => { e.stopPropagation(); machine(m.closest('.rcard')); });
   sfx('page');
 }
@@ -219,7 +219,7 @@ function startKnead(id, tq = null) {
   pan.goto = { x: -0.74, z: -4.72, yaw: 1.0 }; pan.act('knead');
   W.dough.visible = true; W.dough.scale.setScalar(0.05); W.dough.material.color.set(DOUGH_TINT[id] || '#f6e8cb');
   document.body.classList.add('kneading');
-  ui.knead(true, K.n, 'Al montón: ' + ing.map(([k]) => ING[k].n.toLowerCase().replace('harina de ', '').replace('harina ', '')).join(', ')); cam.zoomTo = 0.42; cam.pitchTo = 0.32;
+  ui.knead(true, K.n, '재료 투하: ' + ing.map(([k]) => ING[k].n.toLowerCase().replace('harina de ', '').replace('harina ', '')).join(', ')); cam.zoomTo = 0.42; cam.pitchTo = 0.32;
   // los ingredientes saltan de la despensa a la mesa
   const a0 = toScreen(6.0, 1.8, -2.2);
   ing.forEach(([k], i) => { const b = toScreen(W.doughWorld[0], W.doughWorld[1], W.doughWorld[2]); ui.fly(XI.ing[k], { x: innerWidth * 0.88, y: innerHeight * (0.3 + i * 0.08) }, { x: innerWidth * 0.5, y: innerHeight * 0.42 }, 620, i * 190); setTimeout(() => { if (!K) return; sfx('poof'); note(i); burst('flour', ...W.doughWorld, 9); W.dough.scale.setScalar(0.2 + (i + 1) / ing.length * 0.4); doughSq.kick(-5); cam.shake = 0.2; }, 620 + i * 190); });
@@ -240,19 +240,19 @@ function kneadHit(miss, wrong = 0) {
   (side === 'a' ? K.sx : K.sz).kick(gr === 'p' ? 11 : 7); doughSq.kick(gr === 'p' ? -10 : -6); pan.pop(gr === 'p' ? 3 : 1.5);
   burst('flour', W.doughWorld[0] + (side === 'a' ? -0.25 : 0.25), W.doughWorld[1], W.doughWorld[2], gr === 'p' ? 14 : 6);
   if (gr === 'p') { burst('spark', ...W.doughWorld, 8); cam.shake = 0.4; hit(0.05); } else cam.shake = 0.15;
-  if (K.combo >= 3 && gr !== 'm') ui.float(`¡×${K.combo}!`, W.doughWorld[0], W.doughWorld[1] + 0.5, W.doughWorld[2], 'star');
+  if (K.combo >= 3 && gr !== 'm') ui.float(`×${K.combo}!`, W.doughWorld[0], W.doughWorld[1] + 0.5, W.doughWorld[2], 'star');
   K.beat++; K.t = -0.22;
-  if (K.beat >= K.n) { K.phase = 'hold'; K.t = 0; ui.kneadHoldMode(); ui.kneadTitle('Bolea la masa: mantén E y suelta en el dorado'); }
+  if (K.beat >= K.n) { K.phase = 'hold'; K.t = 0; ui.kneadHoldMode(); ui.kneadTitle('반죽을 뭉쳐: E를 누르고 있다가 노란 구간에서 놓아'); }
 }
 function kneadRelease() {
   const e = Math.abs(K.hold - 0.79), sc = e < 0.09 ? 1 : e < 0.2 ? 0.7 : 0.35; K.holdScore = sc; K.phase = 'out'; K.t = 0;
-  ui.kneadWord(sc === 1 ? '¡Bola perfecta!' : sc === 0.7 ? 'Bien boleada' : K.hold > 0.9 ? 'Se pasó de vueltas' : 'Le faltaba un poco'); sfx(sc === 1 ? 'perfect' : sc === 0.7 ? 'good' : 'meh');
+  ui.kneadWord(sc === 1 ? '완벽한 반죽!' : sc === 0.7 ? '잘 뭉쳤어' : K.hold > 0.9 ? '너무 오래 굴렸어' : '조금 모자랐어'); sfx(sc === 1 ? 'perfect' : sc === 0.7 ? 'good' : 'meh');
   doughSq.kick(sc === 1 ? 12 : 6); burst('flour', ...W.doughWorld, 16); if (sc === 1) { burst('spark', ...W.doughWorld, 18); burst('confetti', W.doughWorld[0], W.doughWorld[1] + 0.3, W.doughWorld[2], 14); cam.shake = 0.5; }
 }
 function updateKnead(dt) {
   doughSq.step(Math.min(dt, 0.03)); K.sx.step(Math.min(dt, 0.03)); K.sz.step(Math.min(dt, 0.03));
   const sq = clamp(doughSq.v, 0.45, 1.5), ex = clamp(K.sx.v, 0.6, 1.9), ez = clamp(K.sz.v, 0.6, 1.9);
-  if (K.phase === 'pour') { K.t += dt; ui.kneadRing(0, null); if (K.t > K.pourEnd) { K.phase = 'beat'; K.t = -0.5; ui.kneadTitle('¡Amasa! Empuja con A y con D cuando el aro toque la masa'); } const b = W.dough.scale.x; W.dough.scale.set(b, b * sq, b); return; }
+  if (K.phase === 'pour') { K.t += dt; ui.kneadRing(0, null); if (K.t > K.pourEnd) { K.phase = 'beat'; K.t = -0.5; ui.kneadTitle('반죽해! 고리가 반죽에 닿을 때 A와 D로 밀어'); } const b = W.dough.scale.x; W.dough.scale.set(b, b * sq, b); return; }
   const base = 0.62 + Math.min(K.beat, K.n) * 0.045;
   if (K.phase === 'beat') {
     K.t += dt / 0.85; ui.kneadRing(Math.max(0, K.t), K.beat % 2 ? 'd' : 'a'); if (K.t > 1.12) kneadHit(true);
@@ -269,40 +269,40 @@ function endKnead() {
   document.body.classList.remove('kneading');
   ui.knead(false); W.dough.visible = false; W.dough.rotation.y = 0; pan.action = null; cam.zoomTo = 0.72; cam.yawTo = 0; cam.pitchTo = 0; mode = 'play';
   setCarry({ id: K.id, n: batchN(), stage: 'dough', knead: q, tq: K.tq }); pan.pop(4); sfx('pick'); burst('flour', pan.x, 1.2, pan.z + 0.4, 10);
-  ui.toast(`<img src="${ICON._masa}" alt="">` + (q > 0.85 ? '¡Masa de campeonato!' : q > 0.55 ? 'Buena masa' : 'Masa algo vaga… pero sirve') + (K.tq ? `, ${ITEMS[K.tq].toque.n}` : ''), q > 0.85 ? 'gold' : '');
+  ui.toast(`<img src="${ICON._masa}" alt="">` + (q > 0.85 ? '대회급 반죽!' : q > 0.55 ? '좋은 반죽' : '좀 성긴 반죽… 그래도 쓸 만해') + (K.tq ? `, ${ITEMS[K.tq].toque.n}` : ''), q > 0.85 ? 'gold' : '');
   if (S.tut === 0) S.tut = 1; K = null; addDirt();
 }
 function useFerm() {
   const c = R.carry;
   if (c && c.stage === 'dough') {
-    const i = R.ferm.findIndex(x => !x); if (i < 0) return ui.toast('La fermentadora está llena'), sfx('no');
+    const i = R.ferm.findIndex(x => !x); if (i < 0) return ui.toast('발효기가 꽉 찼어'), sfx('no');
     R.ferm[i] = { ...c, t: 0, need: (S.up.fermenta ? 12 : 24) / (1 + trk('ferment') * 0.07) / (R.madre ? 1.2 : 1) / (1 + (S.pm || 0) * 0.04) }; holderTray(W.fermSlots[i], c); R.fermOpen = 0.75; slide(W.fermSlots[i], 1, () => { sfx('place'); burst('steam', 3.0, W.fermSlots[i].p[1] + 0.2, -4.95, 4); }); setCarry(null); sfx('whoosh'); pan.act('give');
     if (S.tut === 1) S.tut = 2; return;
   }
-  if (c) return ui.toast(c.stage === 'wood' ? 'La leña va al horno. Si no hace falta, devuélvela a la leñera' : c.stage === 'proofed' ? 'Esta ya ha subido: al horno, o déjala en el carro' : 'Eso va al mostrador'), sfx('no');
+  if (c) return ui.toast(c.stage === 'wood' ? '장작은 화덕으로. 필요 없으면 장작 더미에 되놔' : c.stage === 'proofed' ? '이건 다 부풀었어: 화덕에 넣거나 운반차에 둬' : '그건 진열대로'), sfx('no');
   const i = R.ferm.findIndex(x => x && x.t >= x.need);
-  if (i < 0) return ui.toast(R.ferm.some(x => x) ? 'Aún está subiendo. Paciencia de panadera.' : 'No hay masa dentro'), sfx('no');
+  if (i < 0) return ui.toast(R.ferm.some(x => x) ? '아직 부푸는 중. 제빵사의 인내.' : '안에 반죽이 없어'), sfx('no');
   const b = R.ferm[i]; ui.unanchor(b.g); R.ferm[i] = null; R.fermOpen = 0.8; sfx('whoosh'); pan.act('give'); burst('steam', 3.0, W.fermSlots[i].p[1] + 0.3, -4.95, 6);
   slide(W.fermSlots[i], -1, () => { holderTray(W.fermSlots[i], null); setCarry({ id: b.id, n: b.n, stage: 'proofed', knead: b.knead, tq: b.tq }); sfx('pick'); pan.pop(3); }); if (S.tut === 2) S.tut = 3;
 }
 function useOven() {
   const c = R.carry, max = S.up.horno2 ? 2 : 1;
-  if (c && c.stage === 'wood') { if (R.fire > 0.92) { if (R.spare >= 2) return ui.toast('Ya hay dos troncos esperando al pie del horno. Devuelve este a la leñera'), sfx('no'); R.spare++; refreshSpare(); setCarry(null); sfx('place'); pan.act('give'); burst('dust', 4.3, 0.3, -3.9, 5); return ui.toast('El fuego ya va alto: dejas el tronco al pie del horno. Entrará solo cuando baje', 'good'); } R.fire = Math.min(1, R.fire + 0.4); setCarry(null); sfx('fire'); sfx('place'); pan.act('give'); burst('spark', 5.1, 1.5, -4.3, 22, { color: 0xffa040 }); burst('steam', 5.1, 1.7, -4.2, 5); cam.shake = 0.25; R.fireWarn = false; return; }
-  if (c && c.stage === 'proofed' && R.fire < 0.12) return ui.toast('El horno está casi apagado: trae leña de la leñera de fuera'), sfx('no');
+  if (c && c.stage === 'wood') { if (R.fire > 0.92) { if (R.spare >= 2) return ui.toast('화덕 앞에 통나무 두 개가 기다려. 이건 장작 더미에 되놔'), sfx('no'); R.spare++; refreshSpare(); setCarry(null); sfx('place'); pan.act('give'); burst('dust', 4.3, 0.3, -3.9, 5); return ui.toast('불이 이미 세: 통나무를 화덕 앞에 뒀어. 약해지면 저절로 들어가', 'good'); } R.fire = Math.min(1, R.fire + 0.4); setCarry(null); sfx('fire'); sfx('place'); pan.act('give'); burst('spark', 5.1, 1.5, -4.3, 22, { color: 0xffa040 }); burst('steam', 5.1, 1.7, -4.2, 5); cam.shake = 0.25; R.fireWarn = false; return; }
+  if (c && c.stage === 'proofed' && R.fire < 0.12) return ui.toast('화덕 불이 거의 꺼져 가: 밖 장작 더미에서 장작을 가져와'), sfx('no');
   if (c && c.stage === 'proofed') {
-    const i = R.oven.findIndex((x, k) => !x && k < max); if (i < 0) return ui.toast((max === 1 ? 'El horno está ocupado' : 'Las dos bocas están ocupadas') + ': deja la bandeja en el carro'), sfx('no');
+    const i = R.oven.findIndex((x, k) => !x && k < max); if (i < 0) return ui.toast((max === 1 ? '화덕이 차 있어' : '화구 두 개가 다 차 있어') + ': 철판은 운반차에 둬'), sfx('no');
     if (!c.scored && S.day >= 2 && mode === 'play' && !TEST_NOSCORE) return startScore();
     R.oven[i] = { ...c, stage: 'baking', t: 0, look: 0 }; holderTray(W.ovenSlots[i], R.oven[i]); slide(W.ovenSlots[i], 1, () => { sfx('place'); sfx('fire'); burst('spark', W.ovenSlots[i].p[0], W.ovenSlots[i].p[1] + 0.2, W.ovenSlots[i].p[2] - 0.2, 10, { color: 0xffa040 }); cam.shake = 0.2; }); setCarry(null); sfx('whoosh'); pan.act('give');
     R.oven[i].g = ui.anchor('gauge timer', `<div class="dial"><div class="ndl"></div>${img(c.id)}<b></b></div>`, [W.ovenSlots[i].p[0] + (i ? 1.0 : 1.2), W.ovenSlots[i].p[1] + (i ? 0.75 : 1.55), W.ovenSlots[i].p[2] + 0.3]);
     return;
   }
-  if (c) return ui.toast(c.stage === 'dough' ? 'Primero tiene que subir en la fermentadora' : c.stage === 'order' ? 'Eso es un encargo: llévalo a su casa' : 'Eso ya está hecho: al mostrador'), sfx('no');
+  if (c) return ui.toast(c.stage === 'dough' ? '먼저 발효기에서 부풀어야 해' : c.stage === 'order' ? '그건 주문품: 주문한 집에 가져다줘' : '이미 다 구웠어: 진열대로'), sfx('no');
   let i = -1, best = -1; R.oven.forEach((x, k) => { if (x && x.t > best) { best = x.t; i = k; } });
-  if (i < 0) return ui.toast('El horno está vacío'), sfx('no');
-  const b = R.oven[i]; if (b.t < BAKE.raw) return ui.toast('Aún está cruda'), sfx('no');
+  if (i < 0) return ui.toast('화덕이 비어 있어'), sfx('no');
+  const b = R.oven[i]; if (b.t < BAKE.raw) return ui.toast('아직 덜 익었어'), sfx('no');
   let bake, word, cls = '';
-  if (b.t < BAKE.gold0) { bake = 0.4; word = 'Un poco pálido'; } else if (b.t <= BAKE.gold1) { const mid = Math.abs(b.t - (BAKE.gold0 + BAKE.gold1) / 2) < 2.2; bake = 1; word = mid ? '¡En su punto!' : 'Dorado'; cls = mid ? 'gold' : 'good'; }
-  else if (b.t < BAKE.burnt) { bake = 0.4; word = 'Algo tostado'; } else { bake = 0; word = 'Muy tostado… se venderá barato'; }
+  if (b.t < BAKE.gold0) { bake = 0.4; word = '좀 창백해'; } else if (b.t <= BAKE.gold1) { const mid = Math.abs(b.t - (BAKE.gold0 + BAKE.gold1) / 2) < 2.2; bake = 1; word = mid ? '딱 맞게 구웠어!' : '노릇노릇'; cls = mid ? 'gold' : 'good'; }
+  else if (b.t < BAKE.burnt) { bake = 0.4; word = '좀 탔어'; } else { bake = 0; word = '너무 탔어… 싸게 팔릴 거야'; }
   const tot = b.knead * 0.5 + bake * 0.5 + ((b.score ?? 0.6) - 0.6) * 0.3, q = bake === 0 ? 1 : tot >= 0.8 ? 3 : tot >= 0.5 ? 2 : 1;
   ui.unanchor(b.g); R.oven[i] = null; sfx('whoosh'); pan.act('give');
   slide(W.ovenSlots[i], -1, () => { holderTray(W.ovenSlots[i], null); setCarry({ id: b.id, n: b.n, stage: 'baked', q, burnt: bake === 0, tone: b.t > BAKE.gold1 ? 0.45 : 0, tq: b.tq }); sfx('pick'); burst('steam', pan.x, 1.3, pan.z - 0.5, 10); });
@@ -310,21 +310,21 @@ function useOven() {
   burst('steam', pan.x, 1.2, pan.z + 0.4, 8); ui.toast(`${img(b.id)}${word} <span class="st">${stars(q)}</span>`, cls); if (S.tut === 3) S.tut = 4;
 }
 function refreshWood() { W.woodLogs.forEach((l, i) => l.visible = i < Math.min(12, S.wood)); }
-function returnWood() { S.wood++; refreshWood(); setCarry(null); sfx('place'); pan.act('give'); ui.float('+1 leña', 8.0, 1.9, -2.9); }
+function returnWood() { S.wood++; refreshWood(); setCarry(null); sfx('place'); pan.act('give'); ui.float('+1 장작', 8.0, 1.9, -2.9); }
 let spareLogs = null;
 function refreshSpare() { if (!spareLogs) { spareLogs = [0, 1].map(i => { const l = new THREE.Group(); gmesh(GG.cyl(0.11, 0.11, 0.72, 9), gmat('#b07a4c', { rough: 0.95 }), { parent: l, r: [0, 0, Math.PI / 2] }); gmesh(GG.cyl(0.085, 0.085, 0.73, 9), gmat('#f0d2a0'), { parent: l, r: [0, 0, Math.PI / 2] }); l.position.set(SPARE_AT[0], 0.13 + i * 0.2, SPARE_AT[1] + i * 0.04); l.rotation.y = 0.5 + i * 0.25; scene.add(l); return l; }); } spareLogs.forEach((l, i) => l.visible = !!R && i < (R.spare || 0)); }
-function takeWood() { if (R.carry) return ui.toast('Tienes las manos ocupadas'), sfx('no'); if (S.wood <= 0) return ui.toast('No queda leña. Parte troncos en el tocón de al lado.'), sfx('no'); S.wood--; refreshWood(); setCarry({ stage: 'wood' }); sfx('pick'); pan.pop(3); }
+function takeWood() { if (R.carry) return ui.toast('손에 뭘 들고 있어'), sfx('no'); if (S.wood <= 0) return ui.toast('장작이 없어. 옆 그루터기에서 통나무를 패.'), sfx('no'); S.wood--; refreshWood(); setCarry({ stage: 'wood' }); sfx('pick'); pan.pop(3); }
 function useCart() {
-  const c = R.carry; if (c && c.stage === 'wood') return ui.toast('La leña va al horno. Si no hace falta, devuélvela a la leñera'), sfx('no'); if (c && c.stage === 'order') return ui.toast(`El encargo va a casa de ${NEIGH[R.orders[c.o].who].n}: sigue la flecha`), sfx('no');
-  if (c) { const i = R.cart.findIndex(x => !x); if (i < 0) return ui.toast('El carro está lleno'), sfx('no'); R.cart[i] = c; W.cartSlots[i].holder.clear(); W.cartSlots[i].holder.add(makeTray(c.id, c.n, c.stage, c.burnt ? 1 : c.tone || 0)); setCarry(null); sfx('place'); pan.act('give'); return; }
-  let i = -1; R.cart.forEach((x, k) => { if (x) i = k; }); if (i < 0) return ui.toast('El carro está vacío. Aquí puedes dejar cualquier bandeja.'), sfx('no');
+  const c = R.carry; if (c && c.stage === 'wood') return ui.toast('장작은 화덕으로. 필요 없으면 장작 더미에 되놔'), sfx('no'); if (c && c.stage === 'order') return ui.toast(`주문품은 ${NEIGH[R.orders[c.o].who].n} 댁으로: 화살표를 따라가`), sfx('no');
+  if (c) { const i = R.cart.findIndex(x => !x); if (i < 0) return ui.toast('운반차가 꽉 찼어'), sfx('no'); R.cart[i] = c; W.cartSlots[i].holder.clear(); W.cartSlots[i].holder.add(makeTray(c.id, c.n, c.stage, c.burnt ? 1 : c.tone || 0)); setCarry(null); sfx('place'); pan.act('give'); return; }
+  let i = -1; R.cart.forEach((x, k) => { if (x) i = k; }); if (i < 0) return ui.toast('운반차가 비어 있어. 아무 철판이나 둘 수 있어.'), sfx('no');
   const b = R.cart[i]; R.cart[i] = null; W.cartSlots[i].holder.clear(); setCarry(b); sfx('pick'); pan.pop(3);
 }
 function placeBread() {
   const c = R.carry; (R.shelf[c.id] ||= []).push(...Array.from({ length: c.n }, () => { const x = Math.random(), q = c.burnt ? 1 : Math.max(1, Math.min(3, c.q + (x < 0.22 ? -1 : x > 0.86 ? 1 : 0))); return { q, burnt: c.burnt, tone: c.burnt ? 1 : Math.max(0, (c.tone || 0) + (q < c.q ? 0.3 : 0) + (Math.random() - 0.5) * 0.2), s: 0.92 + Math.random() * 0.16, ...(c.tq && !c.burnt ? { tq: c.tq } : {}) }; }));
-  const m0 = mastery(c.id); S.baked[c.id] = (S.baked[c.id] || 0) + c.n; if (mastery(c.id) > m0) setTimeout(() => { sfx('fanfare'); ui.toast(`${img(c.id)}Maestría ${'★'.repeat(mastery(c.id))} en ${BREADS[c.id].n.toLowerCase()}: +1 ${coin} por pieza`, 'gold'); }, 900); R.shelf[c.id].sort((a, b) => a.q - b.q); setCarry(null); refreshBaskets(); sfx('place'); sfx('pop'); pan.act('give');
+  const m0 = mastery(c.id); S.baked[c.id] = (S.baked[c.id] || 0) + c.n; if (mastery(c.id) > m0) setTimeout(() => { sfx('fanfare'); ui.toast(`${img(c.id)}${BREADS[c.id].n} 숙련 ${'★'.repeat(mastery(c.id))}: 개당 +1 ${coin}`, 'gold'); }, 900); R.shelf[c.id].sort((a, b) => a.q - b.q); setCarry(null); refreshBaskets(); sfx('place'); sfx('pop'); pan.act('give');
   const b = W.basketGroups.find(x => x.id === c.id) || W.basketGroups[2]; const p = new THREE.Vector3(); b.g.getWorldPosition(p);
-  burst('spark', p.x, p.y + 0.3, p.z, 10); burst('steam', p.x, p.y + 0.2, p.z, 5); ui.float(`+${c.n} ${BREADS[c.id].pl}${toqueName(c.tq)}`, p.x, p.y + 0.6, p.z, 'star');
+  burst('spark', p.x, p.y + 0.3, p.z, 10); burst('steam', p.x, p.y + 0.2, p.z, 5); ui.float(`${BREADS[c.id].pl}${toqueName(c.tq)} +${c.n}개`, p.x, p.y + 0.6, p.z, 'star');
   if (S.tut === 4) S.tut = 5;
 }
 
@@ -361,9 +361,9 @@ function standUp(st) { if (!st.seat) return; st.seat.used = null; const b = st.s
 function knock(id) {
   if (R.recado?.to === id) setTimeout(() => recadoDone(id), 1200);
   const rt = R.routine.find(x => x.nb === id), h = W.homes[id], N = NEIGH[id]; sfx('knock');
-  if (!rt || rt.state === 'out' || R.stroll.some(s2 => s2.nb === id) || R.cust.some(c => c.nb === id)) return ui.toast(`Nadie contesta en casa de ${N.n}. Andará por la plaza.`);
+  if (!rt || rt.state === 'out' || R.stroll.some(s2 => s2.nb === id) || R.cust.some(c => c.nb === id)) return ui.toast(`${N.n} 댁에서 아무도 대답이 없어. 광장쯤 계시겠지.`);
   const wasBack = rt.state === 'back', st = outStroll(rt, false); st.ch.yawTo = st.ch.yaw = Math.atan2(pan.x - st.ch.x, pan.z - st.ch.z); st.t = 5; if (wasBack) { st.home = true; st.to = null; st.t = 99; setTimeout(() => { st.to = [h.out[0], h.out[1]]; }, 400); }
-  if (!R.chatted[id]) chat(st); else talk(st, [wasBack ? 'A estas horas ya estoy en zapatillas. ¡Hasta mañana, Pan!' : '¡Ya salgo, ya salgo! Qué prisas.']);
+  if (!R.chatted[id]) chat(st); else talk(st, [wasBack ? '이 시간이면 난 이미 실내화 신었어. 내일 봐, 팬!' : '나간다, 나가! 성격도 급해라.']);
 }
 function showWant(c) {
   ui.unanchor(c.bub); const nm = c.nb ? `<span class="nm">${NEIGH[c.nb].n}</span>` : '';
@@ -414,27 +414,27 @@ function updateCustomers(dt) {
       if (!R.brb) c.wait += dt; ch.speed = 0;
       if (c.bub) { const f = 1 - c.wait / c.max, b = c.bub.querySelector('.wait i'); b.style.width = (f * 100) + '%'; b.style.background = f > 0.5 ? '#7cc47a' : f > 0.22 ? '#f2b84b' : '#e9785e'; }
       if (c.wait > c.max * 0.66 && !c.sighed) { c.sighed = true; emote(c.pos, '…'); ch.say('sad', 1.5); }
-      if (c.wait > c.max && !ui.dialogOpen) { say(c, 'Uy, se me hace tarde. ¡Vuelvo otro día!'); R.today.lost++; leave(c); ch.act('sad'); }
-    } else if (c.st === 'served') { if (c.t > 1.1 && !ui.dialogOpen) { if (c.linger && R.slots.filter(x => !x).length >= 1 && !R.brb) { c.linger = false; c.st = 'linger'; c.t = 0; ch.lookAt = pan; ch.act('wave'); c.bub = ui.anchor('bub side chatty', `<span class="nm">${NEIGH[c.nb].n}</span><b>¿Tienes un momento?</b>`, c.bpos); sfx('pop'); } else leave(c); } }
-    else if (c.st === 'linger') { ch.speed = 0; if (c.t > 15 && !ui.dialogOpen) { ui.unanchor(c.bub); c.bub = null; say(c, 'Bueno, te dejo, que tienes lío. ¡Hasta luego!', 1700); leave(c); } }
+      if (c.wait > c.max && !ui.dialogOpen) { say(c, '이런, 늦겠네. 다음에 올게!'); R.today.lost++; leave(c); ch.act('sad'); }
+    } else if (c.st === 'served') { if (c.t > 1.1 && !ui.dialogOpen) { if (c.linger && R.slots.filter(x => !x).length >= 1 && !R.brb) { c.linger = false; c.st = 'linger'; c.t = 0; ch.lookAt = pan; ch.act('wave'); c.bub = ui.anchor('bub side chatty', `<span class="nm">${NEIGH[c.nb].n}</span><b>잠깐 시간 돼?</b>`, c.bpos); sfx('pop'); } else leave(c); } }
+    else if (c.st === 'linger') { ch.speed = 0; if (c.t > 15 && !ui.dialogOpen) { ui.unanchor(c.bub); c.bub = null; say(c, '그래, 바쁜데 이만 가 볼게. 또 봐!', 1700); leave(c); } }
     else if (c.st === 'sit') { if (Math.sin(c.t * 2) > 0.95 && Math.random() < 0.1) burst('crumb', ch.x, 1.0, ch.z, 2); if (c.t > 16) { ch.sit = false; c.seat.used = null; c.st = 'leave'; c.path = [[ch.x, ch.z + 1.2], [c.side * -20, 4.4]]; } }
     updateChar(ch, dt);
   }
   // Brasa saca el pan en dorado y cuida el fuego
   if (brasa) {
     R.brasaT = (R.brasaT || 0) - dt; const i = R.oven.findIndex(b => b && b.t >= BAKE.gold0 + 1.6 && b.t < BAKE.gold1);
-    if (i >= 0 && R.brasaT <= 0 && mode === 'play' && !tweens.length) { const j = R.cart.findIndex(x => !x), b = R.oven[i]; if (j < 0) { if (!R.brasaFull) { R.brasaFull = true; ui.toast(`${face('brasa')} Brasa: «El carro está lleno, ¡que se me tuesta!»`); } } else { R.brasaFull = false; R.brasaT = 1.5; const q = b.knead * 0.5 + 0.5 >= 0.8 ? 3 : 2; ui.unanchor(b.g); R.oven[i] = null; holderTray(W.ovenSlots[i], null); R.cart[j] = { id: b.id, n: b.n, stage: 'baked', q, burnt: false, tone: 0, tq: b.tq }; W.cartSlots[j].holder.clear(); W.cartSlots[j].holder.add(makeTray(b.id, b.n, 'baked', 0)); brasa.act('give'); brasa.pop(4); brasa.say('happy', 1.5); sfx('pick'); burst('steam', 5.1, 1.6, -4.1, 8); ui.float(`${BREADS[b.id].n} al carro`, 5.9, 2.4, -0.45, 'star'); } }
+    if (i >= 0 && R.brasaT <= 0 && mode === 'play' && !tweens.length) { const j = R.cart.findIndex(x => !x), b = R.oven[i]; if (j < 0) { if (!R.brasaFull) { R.brasaFull = true; ui.toast(`${face('brasa')} 브라사: "운반차가 꽉 찼어요, 다 타겠다고요!"`); } } else { R.brasaFull = false; R.brasaT = 1.5; const q = b.knead * 0.5 + 0.5 >= 0.8 ? 3 : 2; ui.unanchor(b.g); R.oven[i] = null; holderTray(W.ovenSlots[i], null); R.cart[j] = { id: b.id, n: b.n, stage: 'baked', q, burnt: false, tone: 0, tq: b.tq }; W.cartSlots[j].holder.clear(); W.cartSlots[j].holder.add(makeTray(b.id, b.n, 'baked', 0)); brasa.act('give'); brasa.pop(4); brasa.say('happy', 1.5); sfx('pick'); burst('steam', 5.1, 1.6, -4.1, 8); ui.float(`${BREADS[b.id].n} 운반차로`, 5.9, 2.4, -0.45, 'star'); } }
     if (R.fire < 0.35 && S.wood > 0 && R.brasaT <= 0) { R.brasaT = 2; S.wood--; refreshWood(); R.fire = Math.min(1, R.fire + 0.4); R.fireWarn = false; brasa.act('give'); sfx('fire'); burst('spark', 5.1, 1.5, -4.3, 14, { color: 0xffa040 }); }
     brasa.lookAt = R.oven.some(x => x) ? { x: 5.1, z: -4.5 } : (Math.hypot(pan.x - brasa.x, pan.z - brasa.z) < 3 ? pan : null); updateChar(brasa, dt);
   }
   // Leva repone sola lo que más se pide, con lo que haya en la despensa
   if (leva) {
-    if (R.leva) { R.leva.t -= dt; leva.action ||= 'knead'; if (R.leva.t <= 0) { const b = R.leva; R.leva = null; leva.action = null; (R.shelf[b.id] ||= []).push(...Array.from({ length: b.n }, () => ({ q: Math.random() < 0.2 ? 1 : 2, tone: Math.random() * 0.15, s: 0.92 + Math.random() * 0.14 }))); S.baked[b.id] = (S.baked[b.id] || 0) + b.n; refreshBaskets(); leva.act('joy'); leva.say('happy', 1.5); sfx('place'); sfx('pop'); burst('steam', -1.9, 1.4, -3, 8); ui.float(`Leva repone ${b.n} ${BREADS[b.id].pl}`, -1.9, 2.3, -3, 'star'); R.levaT = 6; } }
-    else { R.levaT = (R.levaT ?? 10) - dt; if (R.levaT <= 0 && mode === 'play' && R.time < 18.2 * 60 && R.time > 7.3 * 60) { R.levaT = 5; const pend = R.ferm.filter(x => x).length + R.oven.filter(x => x).length + R.cart.filter(x => x && x.stage !== 'wood').length; if (shelfCount() + pend * batchN() < 6 + lvl() * 2) { const opts = S.recipes.filter(id => id !== 'rosca' && canMake(id)).sort((a, b) => ((R.today.by[b] || 0) + (R.antojo === b ? 4 : 0) + priceOf(b) * 0.05 - (R.shelf[b]?.length || 0) * 1.5) - ((R.today.by[a] || 0) + (R.antojo === a ? 4 : 0) + priceOf(a) * 0.05 - (R.shelf[a]?.length || 0) * 1.5)); if (opts.length) { const id = opts[0]; for (const [k, n] of Object.entries(BREADS[id].ing)) S.ing[k] -= n; R.leva = { id, n: batchN(), t: 38 / (1 + trk('horno') * 0.04) }; R.levaDry = false; leva.act('knead'); burst('flour', 2.0, 1.3, -4.4, 8); } else if (!R.levaDry) { R.levaDry = true; ui.toast(`${face('leva')} Leva: «Jefa, la despensa está pelada. Sin harina no hay milagros.»`); } } } }
+    if (R.leva) { R.leva.t -= dt; leva.action ||= 'knead'; if (R.leva.t <= 0) { const b = R.leva; R.leva = null; leva.action = null; (R.shelf[b.id] ||= []).push(...Array.from({ length: b.n }, () => ({ q: Math.random() < 0.2 ? 1 : 2, tone: Math.random() * 0.15, s: 0.92 + Math.random() * 0.14 }))); S.baked[b.id] = (S.baked[b.id] || 0) + b.n; refreshBaskets(); leva.act('joy'); leva.say('happy', 1.5); sfx('place'); sfx('pop'); burst('steam', -1.9, 1.4, -3, 8); ui.float(`레바가 ${BREADS[b.id].pl} ${b.n}개 채워 둠`, -1.9, 2.3, -3, 'star'); R.levaT = 6; } }
+    else { R.levaT = (R.levaT ?? 10) - dt; if (R.levaT <= 0 && mode === 'play' && R.time < 18.2 * 60 && R.time > 7.3 * 60) { R.levaT = 5; const pend = R.ferm.filter(x => x).length + R.oven.filter(x => x).length + R.cart.filter(x => x && x.stage !== 'wood').length; if (shelfCount() + pend * batchN() < 6 + lvl() * 2) { const opts = S.recipes.filter(id => id !== 'rosca' && canMake(id)).sort((a, b) => ((R.today.by[b] || 0) + (R.antojo === b ? 4 : 0) + priceOf(b) * 0.05 - (R.shelf[b]?.length || 0) * 1.5) - ((R.today.by[a] || 0) + (R.antojo === a ? 4 : 0) + priceOf(a) * 0.05 - (R.shelf[a]?.length || 0) * 1.5)); if (opts.length) { const id = opts[0]; for (const [k, n] of Object.entries(BREADS[id].ing)) S.ing[k] -= n; R.leva = { id, n: batchN(), t: 38 / (1 + trk('horno') * 0.04) }; R.levaDry = false; leva.act('knead'); burst('flour', 2.0, 1.3, -4.4, 8); } else if (!R.levaDry) { R.levaDry = true; ui.toast(`${face('leva')} 레바: "사장님, 창고가 텅 비었어요. 밀가루 없이는 기적도 없어요."`); } } } }
     leva.lookAt = R.leva ? null : (Math.hypot(pan.x - leva.x, pan.z - leva.z) < 3 ? pan : null); updateChar(leva, dt);
   }
   // Chispa se lleva pan a la fonda
-  if (S.staff.chispa && R.repT.length && R.time > R.repT[0]) { R.repT.shift(); let left = 6, got = 0, cnt = 0; const ids = Object.keys(R.shelf).filter(k => k !== 'rosca').sort((a, b) => R.shelf[b].length - R.shelf[a].length); for (const id of ids) while (left > 0 && R.shelf[id].length > 2) { R.shelf[id].shift(); got += Math.round(priceOf(id) * 0.8 * (bond('charca', 5) ? 1.2 : 1)); left--; cnt++; } if (cnt) { S.money += got; R.today.reparto = (R.today.reparto || 0) + got; S.total.earned += got; ui.setMoney(S.money, true); refreshBaskets(); sfx('coin'); ui.toast(`${face('chispa', 'happy')} Chispa lleva ${cnt} panes a la fonda: +${got}`, 'good'); } }
+  if (S.staff.chispa && R.repT.length && R.time > R.repT[0]) { R.repT.shift(); let left = 6, got = 0, cnt = 0; const ids = Object.keys(R.shelf).filter(k => k !== 'rosca').sort((a, b) => R.shelf[b].length - R.shelf[a].length); for (const id of ids) while (left > 0 && R.shelf[id].length > 2) { R.shelf[id].shift(); got += Math.round(priceOf(id) * 0.8 * (bond('charca', 5) ? 1.2 : 1)); left--; cnt++; } if (cnt) { S.money += got; R.today.reparto = (R.today.reparto || 0) + got; S.total.earned += got; ui.setMoney(S.money, true); refreshBaskets(); sfx('coin'); ui.toast(`${face('chispa', 'happy')} 치스파가 빵 ${cnt}개를 주막에 납품: +${got}`, 'good'); } }
   // Miga despacha sola
   if (miga) {
     R.migaT -= dt; const tgt = mode === 'play' && R.slots.find(c => c && c.st === 'wait' && c.wait > 3 && !(c.nb && (!S.met[c.nb] || (hearts(c.nb) >= 2 && !S.gave[c.nb]))) && (R.shelf[c.want]?.length));
@@ -447,21 +447,21 @@ function serve(c, byMiga = false, pickIdx = null, gift = false) {
   if (N && !S.met[c.nb] && !byMiga) { S.met[c.nb] = true; return talk(c, N.hola, () => serve(c)); }
   if (c.wish && !byMiga) {
     const w = c.wish, gv = NEIGH_ORDER.find(n => NEIGH[n].gives === w), B = BREADS[w]; c.wish = null; S.asked ||= {}; S.asked[w] = (S.asked[w] || 0) + 1; S.hint ||= {}; S.hint[w] = 1; showWant(c); sfx('pop'); c.ch.say('wow', 1.2);
-    say(c, `¿No tendrás ${B.n.toLowerCase()}? Tu abuela ${B.art === 'una' ? 'la' : 'lo'} bordaba. ${S.met[gv] ? `La ficha la guarda ${NEIGH[gv].n}.` : 'Alguien del pueblo guardará la ficha.'}`, 3400);
-    if (!S.wishTip) { S.wishTip = 1; setTimeout(() => ui.toast('Apuntado en la libreta: en Recetas verás quién guarda cada ficha y cuánto te falta', 'good'), 3000); } save(); return;
+    say(c, `혹시 ${B.n} 없어? 네 할머니가 그 빵은 정말 잘 구우셨지. ${S.met[gv] ? `레시피 카드는 ${NEIGH[gv].n} 댁에 있어.` : '마을 누군가가 레시피 카드를 갖고 있을 거야.'}`, 3400);
+    if (!S.wishTip) { S.wishTip = 1; setTimeout(() => ui.toast('공책에 적어 뒀어: 레시피 탭에서 카드를 누가 가졌는지, 뭐가 부족한지 볼 수 있어', 'good'), 3000); } save(); return;
   }
   if (c.wish) c.wish = null;
   let id = c.want;
   if (!R.shelf[id]?.length) {
     const alts = Object.keys(R.shelf).filter(k => R.shelf[k].length && (k !== 'rosca' || S.fiesta));
-    if (!alts.length) { if (c.askedEmpty) return; c.askedEmpty = true; sfx('no'); return ui.toast('No queda pan en el mostrador. ¡A hornear!'); }
+    if (!alts.length) { if (c.askedEmpty) return; c.askedEmpty = true; sfx('no'); return ui.toast('진열대에 빵이 없어. 어서 굽자!'); }
     if (c.alt) return;
     c.alt = true; const fav = N && alts.find(a => N.favs.includes(a)); const pick = fav || alts[Math.floor(Math.random() * alts.length)];
-    if (fav || Math.random() < 0.7) { c.want = id = pick; showWant(c); say(c, `No queda, ¿eh? Pues ${BREADS[id].art} ${BREADS[id].n.toLowerCase()} me vale.`, 1800); }
+    if (fav || Math.random() < 0.7) { c.want = id = pick; showWant(c); say(c, `그게 떨어졌다고? 그럼 ${BREADS[id].n}도 좋아.`, 1800); }
     else { say(c, NO_STOCK[Math.floor(Math.random() * NO_STOCK.length)]); R.today.lost++; c.st = 'served'; c.t = 0.4; ui.unanchor(c.bub); c.bub = null; return; }
   }
   const lv = S.prices[id] ?? 1, li = pickIdx != null && R.shelf[id][pickIdx] ? pickIdx : R.shelf[id].length - 1, loaf = R.shelf[id][li];
-  if (gift) { R.shelf[id].splice(li, 1); refreshBaskets(); c.bought = true; c.st = 'served'; c.t = 0; ui.unanchor(c.bub); c.bub = null; pan.act('give'); pan.say('happy', 1.5); c.ch.act('joy'); c.ch.say('wow', 1.8); sfx('heart'); ui.float('♥ regalo', c.ch.x, 2.3, c.ch.z, 'heart'); addRep(3 + loaf.q); if (c.nb) { gainPts(c.nb, 3); say(c, '¿Para mí? ¡Ay, qué detalle!', 1900); } else say(c, '¡Invita la casa! Volveré con toda la familia.', 1900); cnt('gifts'); save(); return; }
+  if (gift) { R.shelf[id].splice(li, 1); refreshBaskets(); c.bought = true; c.st = 'served'; c.t = 0; ui.unanchor(c.bub); c.bub = null; pan.act('give'); pan.say('happy', 1.5); c.ch.act('joy'); c.ch.say('wow', 1.8); sfx('heart'); ui.float('♥ 선물', c.ch.x, 2.3, c.ch.z, 'heart'); addRep(3 + loaf.q); if (c.nb) { gainPts(c.nb, 3); say(c, '나 주는 거야? 어머, 고마워!', 1900); } else say(c, '집에서 쏘는 거네! 온 가족이랑 다시 올게.', 1900); cnt('gifts'); save(); return; }
   if (lv === 2 && Math.random() < (loaf.q < 3 ? 0.45 : 0.12)) { say(c, CARO[Math.floor(Math.random() * CARO.length)]); c.ch.act('sad'); R.today.lost++; c.st = 'served'; c.t = 0.3; ui.unanchor(c.bub); c.bub = null; sfx('no'); return; }
   R.shelf[id].splice(li, 1); refreshBaskets();
   const hot = R.antojo === id, ofe = R.oferta === id; let price = Math.round(priceOf(id) * (loaf.burnt ? 0.5 : loaf.old ? 0.6 : 1) * (hot ? 1.25 : 1) * (R.fair ? 1.1 : 1) * (ofe ? 0.9 : 1) * toqueK(loaf.tq)); if (loaf.tq) cnt('toque');
@@ -486,7 +486,7 @@ function serve(c, byMiga = false, pickIdx = null, gift = false) {
   // la caja: cajón, visor y, si despacha Pan, el cobro a tiempo
   W.regOpen = 1; const rg = W.regTex.userData.g; rg.fillStyle = '#fffbe6'; rg.fillRect(0, 0, 128, 64); rg.fillStyle = '#5a3a28'; rg.font = '900 46px ui-monospace, Menlo, monospace'; rg.textAlign = 'center'; rg.fillText(String(price + tip), 64, 48); W.regTex.needsUpdate = true;
   W.tipFill.scale.y = Math.min(1, 0.05 + R.today.tips / 45); W.tipFill.position.y = 0.01 + 0.13 * W.tipFill.scale.y;
-  if (!byMiga) { const quick = c.wait < 26 && !c.alt; R.streak = quick ? (R.streak || 0) + 1 : 0; S.cnt.tillBest = Math.max(S.cnt.tillBest || 0, R.streak); const bonus = Math.floor(R.streak / 3); if (bonus) { S.money += bonus; R.today.tips += bonus; S.total.earned += bonus; ui.setMoney(S.money, true); } if (R.streak >= 3) { note(Math.min(10, R.streak)); ui.float(`buen servicio ×${R.streak}${bonus ? ` <small>+${bonus}</small>` : ''}`, W.register[0], W.register[1] + 0.45, W.register[2], 'star'); } sfx('ding'); }
+  if (!byMiga) { const quick = c.wait < 26 && !c.alt; R.streak = quick ? (R.streak || 0) + 1 : 0; S.cnt.tillBest = Math.max(S.cnt.tillBest || 0, R.streak); const bonus = Math.floor(R.streak / 3); if (bonus) { S.money += bonus; R.today.tips += bonus; S.total.earned += bonus; ui.setMoney(S.money, true); } if (R.streak >= 3) { note(Math.min(10, R.streak)); ui.float(`빠른 서비스 ×${R.streak}${bonus ? ` <small>+${bonus}</small>` : ''}`, W.register[0], W.register[1] + 0.45, W.register[2], 'star'); } sfx('ding'); }
   if (N) {
     const h0 = hearts(c.nb); gainPts(c.nb, 1 + (fav ? 1 : 0) + (loaf.q === 3 ? 1 : 0) + (loaf.tq && S.rw.toques ? 1 : 0));
     if (hearts(c.nb) > h0) { sfx('heart'); ui.float('♥', ch.x, 2.3, ch.z, 'heart'); }
@@ -498,19 +498,19 @@ function serve(c, byMiga = false, pickIdx = null, gift = false) {
 }
 let _bag; function bagMat() { if (!_bag) { _bag = pan.legs[0].children[0].material.clone(); _bag.onBeforeCompile = pan.legs[0].children[0].material.onBeforeCompile; _bag.customProgramCacheKey = pan.legs[0].children[0].material.customProgramCacheKey; _bag.color.set('#d9b98a'); _bag.map = null; } return _bag; }
 const groupsOf = (id) => { const m = new Map(); (R.shelf[id] || []).forEach((l, i) => { const k = (l.burnt ? 'b' : l.old ? 'o' + l.q : 'q' + l.q) + (l.tq || ''); if (!m.has(k)) m.set(k, { l, n: 0, idx: i }); const g = m.get(k); g.n++; g.idx = i; }); return [...m.values()].sort((a, b) => (b.l.burnt ? 0 : b.l.q + (b.l.old ? -0.5 : 0)) - (a.l.burnt ? 0 : a.l.q + (a.l.old ? -0.5 : 0))); };
-const loafName = (l) => l.burnt ? 'Muy tostado' : (l.old ? 'De ayer · ' : '') + ['', 'Normalito', 'Bueno', 'De escaparate'][l.q] + (l.tq ? ' · ' + ITEMS[l.tq].toque.n : '');
+const loafName = (l) => l.burnt ? '너무 탐' : (l.old ? '어제 구움 · ' : '') + ['', '그저 그럼', '맛남', '진열장급'][l.q] + (l.tq ? ' · ' + ITEMS[l.tq].toque.n : '');
 function openBasket(id, cust = null) {
   const gs = groupsOf(id); if (!gs.length) return; sfx('page'); const b = BREADS[id], N = cust?.nb ? NEIGH[cust.nb] : null, comp = !!S.up.huerto;
-  const sh = ui.modal(`<button class="x">✕</button><h2>${cust ? `¿Cuál le das${N ? ' a ' + N.n : ''}?` : `La cesta de ${b.pl}`}</h2><div class="sub">${cust ? 'Cada pieza sale distinta. La mejor da más cariño y propina; la floja se vende igual, pero no enamora.' : `No hay dos iguales. Lo que no quieras vender puede ir ${comp ? 'al compost del huerto' : 'al cubo'} o a la bolsa de los patos (llevas ${S.duckBag || 0} de 6).`}</div>
-    <div class="grid" style="grid-template-columns:repeat(${Math.min(4, gs.length)},1fr)">${gs.map((g, i) => { const pr = Math.round(priceOf(id) * (g.l.burnt ? 0.5 : g.l.old ? 0.6 : 1) * toqueK(g.l.tq)); return `<div class="mue"><img src="${ICON[id]}" style="filter:${g.l.burnt ? 'brightness(.45) saturate(.6)' : g.l.old ? 'saturate(.6) brightness(.95)' : g.l.q === 3 ? 'drop-shadow(0 0 8px #ffd866)' : 'none'}" alt=""><div class="nm">${loafName(g.l)} <span style="color:#d9861c">${g.l.burnt ? '' : '★'.repeat(g.l.q)}</span></div><div class="ds">Quedan ${g.n} · ${pr} ${coin}</div>
-      ${cust ? `<div class="btnrow" style="justify-content:center"><button class="btn sm main" data-give="${i}">Dar esta</button><button class="btn sm" data-gift="${i}" title="Sin cobrar">Regalar ♥</button></div>` : `<div class="btnrow" style="justify-content:center"><button class="btn sm" data-duck="${i}" ${(S.duckBag || 0) >= 6 ? 'disabled' : ''}>Para los patos</button><button class="btn sm" data-bin="${i}">${comp ? 'Al compost' : 'Al cubo'}</button></div>`}</div>`; }).join('')}</div>`, 'paper');
+  const sh = ui.modal(`<button class="x">✕</button><h2>${cust ? `${N ? N.n + '에게 ' : ''}어느 걸 줄까?` : `${b.pl} 바구니`}</h2><div class="sub">${cust ? '빵마다 상태가 달라. 잘 구운 건 애정과 팁을 더 주고, 못 구운 것도 팔리긴 하지만 마음을 못 사.' : `같은 빵이 없어. 안 팔 빵은 ${comp ? '텃밭 퇴비통' : '쓰레기통'}이나 오리 먹이 주머니로 (지금 ${S.duckBag || 0}/6).`}</div>
+    <div class="grid" style="grid-template-columns:repeat(${Math.min(4, gs.length)},1fr)">${gs.map((g, i) => { const pr = Math.round(priceOf(id) * (g.l.burnt ? 0.5 : g.l.old ? 0.6 : 1) * toqueK(g.l.tq)); return `<div class="mue"><img src="${ICON[id]}" style="filter:${g.l.burnt ? 'brightness(.45) saturate(.6)' : g.l.old ? 'saturate(.6) brightness(.95)' : g.l.q === 3 ? 'drop-shadow(0 0 8px #ffd866)' : 'none'}" alt=""><div class="nm">${loafName(g.l)} <span style="color:#d9861c">${g.l.burnt ? '' : '★'.repeat(g.l.q)}</span></div><div class="ds">남음 ${g.n} · ${pr} ${coin}</div>
+      ${cust ? `<div class="btnrow" style="justify-content:center"><button class="btn sm main" data-give="${i}">이걸로</button><button class="btn sm" data-gift="${i}" title="돈 안 받고">선물 ♥</button></div>` : `<div class="btnrow" style="justify-content:center"><button class="btn sm" data-duck="${i}" ${(S.duckBag || 0) >= 6 ? 'disabled' : ''}>오리 먹이</button><button class="btn sm" data-bin="${i}">${comp ? '퇴비통으로' : '쓰레기통으로'}</button></div>`}</div>`; }).join('')}</div>`, 'paper');
   sh.querySelector('.x').onclick = () => ui.closeModal();
   sh.querySelectorAll('[data-give]').forEach(x => x.onclick = () => { ui.closeModal(); serve(cust, false, gs[x.dataset.give].idx); });
   sh.querySelectorAll('[data-gift]').forEach(x => x.onclick = () => { ui.closeModal(); serve(cust, false, gs[x.dataset.gift].idx, true); });
   const take = (i) => { const g = gs[i]; R.shelf[id].splice(g.idx, 1); refreshBaskets(); const bk = W.basketGroups.find(q => q.shown === id) || W.basketGroups[2], from = new THREE.Vector3(); bk.g.getWorldPosition(from); const fl = makeBread(id, g.l.burnt ? 1 : g.l.tone || 0); fl.scale.setScalar(0.5); scene.add(fl); return { g, from: [from.x, from.y + 0.2, from.z], fl }; };
   sh.querySelectorAll('[data-bin]').forEach(x => x.onclick = () => { const t = take(x.dataset.bin); ui.closeModal(); W.binOpen = 1.1; pan.yawTo = Math.atan2(W.binPos[0] - pan.x, W.binPos[2] - pan.z); pan.act('give');
-    flying.push({ o: t.fl, from: t.from, to: { x: W.binPos[0], z: W.binPos[2] }, off: 0, ty: 0.75, t: 0, done: () => { sfx('place'); burst('crumb', W.binPos[0], 0.9, W.binPos[2], 8); if (comp) { S.compost = (S.compost || 0) + 1; sfx('good'); ui.float('al compost', W.binPos[0], 1.5, W.binPos[2], 'star'); burst('leaf', W.binPos[0], 1.2, W.binPos[2], 3, { color: 0x7ccf7f }); } else { S.rep = Math.max(0, S.rep - 1); updRep(); cnt('trash'); pan.act('sad'); sfx('meh'); ui.float('−1 ♥  tirar pan da pena', W.binPos[0], 1.6, W.binPos[2]); burst('dust', W.binPos[0], 0.8, W.binPos[2], 6, { color: 0x9a8a80 }); } save(); } }); });
-  sh.querySelectorAll('[data-duck]').forEach(x => x.onclick = () => { const t = take(x.dataset.duck); ui.closeModal(); S.duckBag = (S.duckBag || 0) + 1; pan.act('give'); flying.push({ o: t.fl, from: t.from, to: pan, off: 0, ty: 0.7, t: 0, done: () => { sfx('pick'); ui.float(`bolsa de los patos: ${S.duckBag}`, pan.x, 2, pan.z, 'star'); save(); } }); });
+    flying.push({ o: t.fl, from: t.from, to: { x: W.binPos[0], z: W.binPos[2] }, off: 0, ty: 0.75, t: 0, done: () => { sfx('place'); burst('crumb', W.binPos[0], 0.9, W.binPos[2], 8); if (comp) { S.compost = (S.compost || 0) + 1; sfx('good'); ui.float('퇴비통으로', W.binPos[0], 1.5, W.binPos[2], 'star'); burst('leaf', W.binPos[0], 1.2, W.binPos[2], 3, { color: 0x7ccf7f }); } else { S.rep = Math.max(0, S.rep - 1); updRep(); cnt('trash'); pan.act('sad'); sfx('meh'); ui.float('−1 ♥  빵 버리기는 아까워', W.binPos[0], 1.6, W.binPos[2]); burst('dust', W.binPos[0], 0.8, W.binPos[2], 6, { color: 0x9a8a80 }); } save(); } }); });
+  sh.querySelectorAll('[data-duck]').forEach(x => x.onclick = () => { const t = take(x.dataset.duck); ui.closeModal(); S.duckBag = (S.duckBag || 0) + 1; pan.act('give'); flying.push({ o: t.fl, from: t.from, to: pan, off: 0, ty: 0.7, t: 0, done: () => { sfx('pick'); ui.float(`오리 먹이 주머니: ${S.duckBag}`, pan.x, 2, pan.z, 'star'); save(); } }); });
   ui.onKey = (k) => { if (k === 'q') ui.closeModal(); };
 }
 // ---------- Don Espino y los patos ----------
@@ -525,29 +525,29 @@ function espinoTalk() {
   const say2 = (lines, done) => { cam.zoomTo = 0.5; ui.dialog('Don Espino', lines, { onChar: (k) => { if (k % 2) blip(0.75); }, onLine: (i) => { espino.talking = i >= 0; }, onDone: () => { cam.zoomTo = 0.72; espino.talking = false; done?.(); } }); };
   if (!S.metEspino) { S.metEspino = true; save(); return say2(ESPINO.hola); }
   if (!(S.duckBag > 0)) return say2([pick(ESPINO.charla)]);
-  if ((R.fedDucks || 0) >= 3) return say2(['Por hoy ya han comido bastante, que luego no nadan. Mañana más.']);
+  if ((R.fedDucks || 0) >= 3) return say2(['오늘은 배불리 먹었어, 많이 먹으면 헤엄을 못 치니까. 내일 또.']);
   S.duckBag--; R.fedDucks = (R.fedDucks || 0) + 1; cnt('ducks'); espino.act('give'); pan.act('give'); W.duckFeedT = 9; sfx('quack'); setTimeout(() => sfx('quack'), 500);
   for (let i = 0; i < 4; i++) setTimeout(() => { const x = W.pondPos[0] + 1.0 + Math.random() * 1.1, z = W.pondPos[1] - 1.2 + Math.random() * 1.6; burst('crumb', x, 1.4, z, 5); setTimeout(() => { burst('steam', x, 0.2, z, 3); sfx('pop'); }, 420); }, i * 260);
   addRep(1); if (S.met.pua) gainPts('pua', 1); S.luck = { day: S.day + 1, n: R.fedDucks }; ui.float('♥', espino.x, 2.3, espino.z, 'heart');
-  const dk = Math.min(6, Math.floor((S.cnt.ducks || 0) / 4)); if (dk > (S.ducklings || 0)) { S.ducklings = dk; setTimeout(() => { setDucklings(dk); sfx('fanfare'); ui.toast(`Ha nacido un patito. Ya van ${dk}${dk === 6 ? ', la familia al completo' : ''}.`, 'gold'); }, 2200); }
-  setTimeout(() => ui.toast(`${pick(ESPINO.gracias)} Mañana los patos te traerán suerte con las propinas.`, 'good'), 900); checkLogros(); save();
+  const dk = Math.min(6, Math.floor((S.cnt.ducks || 0) / 4)); if (dk > (S.ducklings || 0)) { S.ducklings = dk; setTimeout(() => { setDucklings(dk); sfx('fanfare'); ui.toast(`아기 오리가 태어났어. 이제 ${dk}마리${dk === 6 ? ', 온 가족 완성' : ''}.`, 'gold'); }, 2200); }
+  setTimeout(() => ui.toast(`${pick(ESPINO.gracias)} 내일 오리들이 팁 운을 가져다줄 거야.`, 'good'), 900); checkLogros(); save();
 }
 const flying = [];
 function updateFlying(dt) { for (let i = flying.length - 1; i >= 0; i--) { const f = flying[i]; f.t = Math.min(1, f.t + dt / 0.36); const k = f.t, tx = f.to.x + (f.off ?? 0.25), ty = f.ty ?? 0.75, tz = f.to.z; f.o.position.set(f.from[0] + (tx - f.from[0]) * k, f.from[1] + (ty - f.from[1]) * k + Math.sin(k * Math.PI) * 0.55, f.from[2] + (tz - f.from[2]) * k); f.o.rotation.z += dt * 9; f.o.rotation.y += dt * 5; if (f.t >= 1) { scene.remove(f.o); flying.splice(i, 1); f.done(); } } }
-function startTill(price) { ui.unanchor(R.till?.g); R.till = { t: 0, price, g: ui.anchor('gauge till', '<div class="tillbar"><div class="zone"></div><i></i></div><div class="tk"><kbd>E</kbd> ¡cobra!</div>', [W.register[0], W.register[1] + 0.25, W.register[2]]) }; }
+function startTill(price) { ui.unanchor(R.till?.g); R.till = { t: 0, price, g: ui.anchor('gauge till', '<div class="tillbar"><div class="zone"></div><i></i></div><div class="tk"><kbd>E</kbd> 계산!</div>', [W.register[0], W.register[1] + 0.25, W.register[2]]) }; }
 function updateTill(dt) {
   const T = R.till; T.t += dt / 0.95; T.g.querySelector('i').style.left = Math.min(100, T.t * 100) + '%';
   const end = (won) => {
     ui.unanchor(T.g); R.till = null;
-    if (won) { R.streak = (R.streak || 0) + 1; S.cnt.tillBest = Math.max(S.cnt.tillBest || 0, R.streak); const bonus = Math.max(1, Math.round(T.price * 0.15)) + Math.floor(R.streak / 3); S.money += bonus; R.today.tips += bonus; S.total.earned += bonus; ui.setMoney(S.money, true); sfx('ding'); sfx('coin'); note(Math.min(10, R.streak)); W.regOpen = 1; cam.shake = 0.25; hit(0.05); burst('spark', W.register[0], W.register[1] - 0.3, W.register[2], 14); ui.float(`¡Cling! +${bonus}${R.streak > 1 ? ` <small>racha ×${R.streak}</small>` : ''}`, W.register[0], W.register[1] + 0.5, W.register[2], 'star'); pan.pop(3); W.tipFill.scale.y = Math.min(1, 0.05 + R.today.tips / 45); W.tipFill.position.y = 0.01 + 0.13 * W.tipFill.scale.y; if (R.streak === 5 || R.streak === 10) ui.toast(`Racha de caja ×${R.streak}: cada tres seguidas, una moneda más de propina`, 'gold'); }
-    else { if (R.streak > 2) ui.float('racha perdida', W.register[0], W.register[1] + 0.4, W.register[2]); R.streak = 0; }
+    if (won) { R.streak = (R.streak || 0) + 1; S.cnt.tillBest = Math.max(S.cnt.tillBest || 0, R.streak); const bonus = Math.max(1, Math.round(T.price * 0.15)) + Math.floor(R.streak / 3); S.money += bonus; R.today.tips += bonus; S.total.earned += bonus; ui.setMoney(S.money, true); sfx('ding'); sfx('coin'); note(Math.min(10, R.streak)); W.regOpen = 1; cam.shake = 0.25; hit(0.05); burst('spark', W.register[0], W.register[1] - 0.3, W.register[2], 14); ui.float(`쨍그랑! +${bonus}${R.streak > 1 ? ` <small>연속 ×${R.streak}</small>` : ''}`, W.register[0], W.register[1] + 0.5, W.register[2], 'star'); pan.pop(3); W.tipFill.scale.y = Math.min(1, 0.05 + R.today.tips / 45); W.tipFill.position.y = 0.01 + 0.13 * W.tipFill.scale.y; if (R.streak === 5 || R.streak === 10) ui.toast(`계산 연속 ×${R.streak}: 세 번 연속마다 팁 1코인 추가`, 'gold'); }
+    else { if (R.streak > 2) ui.float('연속 끊김', W.register[0], W.register[1] + 0.4, W.register[2]); R.streak = 0; }
   };
   if (pressE) { pressE = false; end(T.t > 0.6 && T.t < 0.84); } else if (T.t > 1.08) end(false);
 }
 // ---------- partir leña ----------
 function startChop() {
-  if (R.carry) return ui.toast('Suelta primero lo que llevas'), sfx('no');
-  R.chopping = { t: Math.random() * 3, state: 'aim', k: 0, combo: 0, g: ui.anchor('gauge chop', '<div class="chopbar"><div class="zone"></div><div class="zone2"></div><i></i></div><div class="tk"><kbd>E</kbd> golpea en el centro · muévete para dejarlo</div>', [9.6, 2.5, -2.3]) };
+  if (R.carry) return ui.toast('들고 있는 것부터 내려놔'), sfx('no');
+  R.chopping = { t: Math.random() * 3, state: 'aim', k: 0, combo: 0, g: ui.anchor('gauge chop', '<div class="chopbar"><div class="zone"></div><div class="zone2"></div><i></i></div><div class="tk"><kbd>E</kbd> 가운데서 내리쳐 · 그만두려면 움직여</div>', [9.6, 2.5, -2.3]) };
   pan.goto = { x: 8.72, z: -2.15, yaw: Math.PI / 2 + 0.12 }; pan.act('chop'); pan.chopK = 0; W.axe.visible = false; W.stumpLog.visible = true; W.stumpLog.scale.setScalar(1);
   const ax = W.axe.clone(true); ax.visible = true; ax.position.set(0, -0.3, 0.02); ax.rotation.set(1.45, 0, 0); ax.scale.setScalar(1.05); ax.userData.axe = true; pan.arms[1].add(ax); sfx('pick');
 }
@@ -562,7 +562,7 @@ function updateChop(dt) {
     if (C.st >= 1) {
       const perfect = C.acc > 0.84, ok = C.acc > 0.5, n = (perfect ? 3 : ok ? 2 : 1) + (bond('tejo', 5) ? 1 : 0); if (perfect) { S.cnt.chopRun = (S.cnt.chopRun || 0) + 1; if (S.cnt.chopRun >= 5) S.cnt.chop5 = 1; } else S.cnt.chopRun = 0; S.wood += n; refreshWood(); C.combo = perfect ? C.combo + 1 : 0; cam.shake = perfect ? 0.55 : 0.3; hit(perfect ? 0.09 : 0.04); sfx('place'); sfx(perfect ? 'perfect' : ok ? 'good' : 'meh'); if (perfect) note(Math.min(10, C.combo + 2));
       burst('crumb', sp[0], sp[1] + 0.5, sp[2], perfect ? 16 : 8); burst('dust', sp[0], sp[1] + 0.2, sp[2], 6);
-      ui.float(perfect ? `¡Limpio! +3 leña${C.combo > 1 ? ` <small>×${C.combo}</small>` : ''}` : ok ? '+2 leña' : 'Astillado… +1', sp[0], sp[1] + 1.3, sp[2], perfect ? 'star' : '');
+      ui.float(perfect ? `깔끔! +3 장작${C.combo > 1 ? ` <small>×${C.combo}</small>` : ''}` : ok ? '+2 장작' : '갈라졌어… +1', sp[0], sp[1] + 1.3, sp[2], perfect ? 'star' : '');
       if (ok) { W.stumpLog.visible = false; for (const sd of [-1, 1]) { const h = W.halfProto.clone(true); h.position.set(sp[0], sp[1] + 0.25, sp[2]); h.rotation.y = sd > 0 ? 0 : Math.PI; scene.add(h); debris.push({ o: h, vx: sd * (1.6 + Math.random()), vy: 2.6 + Math.random(), vz: 0.4 - Math.random() * 0.8, t: 0, rz: sd * -5 }); } } else { W.stumpLog.rotation.z = (Math.random() - 0.5) * 0.3; W.stumpLog.scale.set(1, 0.92, 1); }
       C.state = 'rest'; C.st = 0;
     }
@@ -575,16 +575,16 @@ function talk(c, lines, done) {
   ui.dialog(N.n, lines, { face: XI.face[c.nb], onChar: (k) => { if (k % 2) blip(N.pitch); }, onLine: (i) => { c.ch.talking = i >= 0; if (i >= 0) sfx('pop'); }, onDone: () => { cam.zoomTo = 0.72; c.ch.talking = false; done?.(); } });
 }
 function unlock(id, from) {
-  if (S.recipes.includes(id)) return; if (mode !== 'play') { S.recipes.push(id); save(); ui.toast(`${img(id)}Ficha nueva en la libreta: ${BREADS[id].n}`, 'gold'); return; } S.recipes.push(id); sfx('fanfare'); pan.act('joy'); pan.say('wow', 2); burst('confetti', pan.x, 2, pan.z, 50); save();
-  const sh = ui.modal(`<div class="rays"></div><div class="card"><div class="who">${from ? 'Una ficha de la abuela, de parte de ' + from : 'La última ficha de la abuela Hogaza'}</div><h2>${BREADS[id].n}</h2><img class="b" src="${ICON[id]}" alt=""><p>${BREADS[id].d}</p><div class="ings">${Object.entries(BREADS[id].ing).map(([k, n]) => ingChip(k, n, 99)).join('')}</div><button class="btn main">¡A hornearlo!</button></div>`, 'unlock');
+  if (S.recipes.includes(id)) return; if (mode !== 'play') { S.recipes.push(id); save(); ui.toast(`${img(id)}공책에 새 레시피 카드: ${BREADS[id].n}`, 'gold'); return; } S.recipes.push(id); sfx('fanfare'); pan.act('joy'); pan.say('wow', 2); burst('confetti', pan.x, 2, pan.z, 50); save();
+  const sh = ui.modal(`<div class="rays"></div><div class="card"><div class="who">${from ? '할머니의 레시피 카드, 전해 준 사람: ' + from : '호가사 할머니의 마지막 레시피 카드'}</div><h2>${BREADS[id].n}</h2><img class="b" src="${ICON[id]}" alt=""><p>${BREADS[id].d}</p><div class="ings">${Object.entries(BREADS[id].ing).map(([k, n]) => ingChip(k, n, 99)).join('')}</div><button class="btn main">구우러 가자!</button></div>`, 'unlock');
   sh.querySelector('.btn').onclick = () => ui.closeModal(); ui.onKey = (k) => { if (k === 'e' || k === 'enter' || k === ' ') ui.closeModal(); };
 }
 function roscaLetter() {
   if (S.roscaLetter || ui.modalOpen || ui.dialogOpen) return; S.roscaLetter = true; sfx('page');
-  letter(CARTA_ROSCA, 'Detrás del horno había una carta', () => unlock('rosca'));
+  letter(CARTA_ROSCA, '화덕 뒤에서 편지가 나왔어', () => unlock('rosca'));
 }
 function letter(lines, title, done) {
-  const sh = ui.modal(`<h2>${title}</h2><div class="letter">${lines.map((l, i) => `<p style="animation-delay:${i * 0.9}s">${l}</p>`).join('')}</div><div class="row"><button class="btn main">Guardar la carta</button></div>`, 'lettersheet');
+  const sh = ui.modal(`<h2>${title}</h2><div class="letter">${lines.map((l, i) => `<p style="animation-delay:${i * 0.9}s">${l}</p>`).join('')}</div><div class="row"><button class="btn main">편지 간직</button></div>`, 'lettersheet');
   ui.onClose = done; sh.querySelector('.btn').onclick = () => ui.closeModal(); ui.onKey = (k) => { if (k === 'e' || k === 'enter') ui.closeModal(); };
 }
 
@@ -593,14 +593,14 @@ function openShop(disc = 1) {
   R.disc = disc; ui.onClose = () => { R.disc = 1; };
   const ids = SUP_ORDER.flatMap(k => SUP[k].ings), cart = {}; let sel = 0, paid = false;
   const rows = SUP_ORDER.map(k => SUP[k].ings.map(id => ids.indexOf(id)));
-  const stampsHTML = (k, fresh = 0) => { const n = supStamps(k), l = supLvl(k); return Array.from({ length: 8 }, (_, i) => `<i class="${i < n ? 'on' : ''} ${i >= n - fresh && i < n ? 'new' : ''}"></i>`).join('') + `<em>${l ? `nivel ${l} · −${l * 4} %` : 'tarjeta de sellos'}</em>`; };
+  const stampsHTML = (k, fresh = 0) => { const n = supStamps(k), l = supLvl(k); return Array.from({ length: 8 }, (_, i) => `<i class="${i < n ? 'on' : ''} ${i >= n - fresh && i < n ? 'new' : ''}"></i>`).join('') + `<em>${l ? `${l}단계 · −${l * 4}%` : '스탬프 카드'}</em>`; };
   const used = (id) => S.recipes.filter(r => BREADS[r].ing[id]).map(r => BREADS[r].n.toLowerCase());
-  const prod = (id) => { const k = R.market[id]; return `<button class="prod ${used(id).length ? '' : 'off'}" data-id="${id}"><i class="cur"></i>${k <= 0.7 ? '<span class="ribbon">OFERTA</span>' : k >= 1.35 ? '<span class="ribbon up">CARO</span>' : ''}<span class="minus">−</span><span class="qty"></span><img class="pi" src="${XI.ing[id]}" alt=""><span class="havej">tienes <b>${S.ing[id] || 0}</b></span><span class="ptag ${k <= 0.7 ? 'down' : k >= 1.35 ? 'up' : ''}">${ingPrice(id)} ${coin}</span><span class="pn">${ING[id].n}</span></button>`; };
-  const sh = ui.modal(`<button class="x">✕</button><div class="awning"><span>${disc < 1 ? 'El carro de Pipa · precio de amiga' : 'El colmado de Pipa · pedido'}</span></div><div class="shop-in">
+  const prod = (id) => { const k = R.market[id]; return `<button class="prod ${used(id).length ? '' : 'off'}" data-id="${id}"><i class="cur"></i>${k <= 0.7 ? '<span class="ribbon">세일</span>' : k >= 1.35 ? '<span class="ribbon up">비쌈</span>' : ''}<span class="minus">−</span><span class="qty"></span><img class="pi" src="${XI.ing[id]}" alt=""><span class="havej">보유 <b>${S.ing[id] || 0}</b></span><span class="ptag ${k <= 0.7 ? 'down' : k >= 1.35 ? 'up' : ''}">${ingPrice(id)} ${coin}</span><span class="pn">${ING[id].n}</span></button>`; };
+  const sh = ui.modal(`<button class="x">✕</button><div class="awning"><span>${disc < 1 ? '피파의 수레 · 친구 가격' : '피파의 잡화점 · 주문서'}</span></div><div class="shop-in">
     <div class="keeper"><div class="kwin"><div class="pic">${face('pipa')}</div><div class="ksay"><b>Pipa</b><span></span></div></div>
-      <div class="ticket"><div class="tk-h">· PEDIDO ·<small>día ${S.day} · se sube al obrador</small></div><div class="tk-lines"></div><div class="tk-tot"><span>TOTAL</span><span class="t"></span></div><div class="tk-purse"><span>en el monedero</span><span class="p"></span></div><button class="btn main" id="pay">Pagar</button></div></div>
+      <div class="ticket"><div class="tk-h">· 주문서 ·<small>${S.day}일차 · 공방으로 배달</small></div><div class="tk-lines"></div><div class="tk-tot"><span>합계</span><span class="t"></span></div><div class="tk-purse"><span>지갑 속</span><span class="p"></span></div><button class="btn main" id="pay">결제</button></div></div>
     <div class="shelves">${SUP_ORDER.map(k => `<div class="suprow" data-sup="${k}"><span class="pic">${face(SUP[k].face)}</span><span><b>${SUP[k].n}</b> · ${SUP[k].d.toLowerCase()}</span><span class="stamps"></span></div><div class="plank">${SUP[k].ings.map(prod).join('')}</div>`).join('')}</div></div>
-    <div class="hint-keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mirar</span><span><kbd>E</kbd> añadir</span><span><kbd>Q</kbd> quitar</span><span><kbd>↵</kbd> pagar</span><span><kbd>Esc</kbd> salir</span></div>`, 'shop');
+    <div class="hint-keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 둘러보기</span><span><kbd>E</kbd> 담기</span><span><kbd>Q</kbd> 빼기</span><span><kbd>↵</kbd> 결제</span><span><kbd>Esc</kbd> 나가기</span></div>`, 'shop');
   sh.querySelectorAll('.suprow').forEach(e => e.querySelector('.stamps').innerHTML = stampsHTML(e.dataset.sup));
   const els = [...sh.querySelectorAll('.prod')], pic = sh.querySelector('.kwin .pic'), sayEl = sh.querySelector('.ksay'), sayT = sayEl.querySelector('span');
   const total = () => ids.reduce((a, id) => a + (cart[id] || 0) * ingPrice(id), 0);
@@ -608,10 +608,10 @@ function openShop(disc = 1) {
   const draw = () => {
     els.forEach((e, i) => { const id = e.dataset.id, n = cart[id] || 0; e.classList.toggle('sel', i === sel); e.classList.toggle('has', n > 0); e.querySelector('.qty').textContent = n ? '×' + n : ''; });
     const lines = ids.filter(id => cart[id]).map(id => `<div class="tk-l"><span>${cart[id]} × ${ING[id].n.toLowerCase()}</span><span>${cart[id] * ingPrice(id)}</span></div>`).join('');
-    sh.querySelector('.tk-lines').innerHTML = lines || '<div class="tk-empty">Toca lo que necesites y lo voy apuntando.</div>';
+    sh.querySelector('.tk-lines').innerHTML = lines || '<div class="tk-empty">필요한 걸 누르면 적어 둘게.</div>';
     const t = total(); sh.querySelector('.tk-tot .t').innerHTML = t + ' ' + coin; sh.querySelector('.tk-purse .p').innerHTML = `${S.money} → ${S.money - t}`; sh.querySelector('#pay').disabled = !t;
   };
-  const look = (i, quiet) => { sel = i; draw(); if (quiet) return; const id = ids[i], u = used(id), k = R.market[id]; sfx('tick'); says((k <= 0.7 ? '¡Hoy de oferta! ' : k >= 1.35 ? 'Hoy viene cara, te aviso. ' : '') + ING[id].d + (u.length ? ` Va en: ${u.slice(0, 3).join(', ')}${u.length > 3 ? '…' : ''}.` : ' Aún no tienes receta que la lleve.'), 'talk'); };
+  const look = (i, quiet) => { sel = i; draw(); if (quiet) return; const id = ids[i], u = used(id), k = R.market[id]; sfx('tick'); says((k <= 0.7 ? '오늘 세일이야! ' : k >= 1.35 ? '오늘은 비싸, 미리 말해 둘게. ' : '') + ING[id].d + (u.length ? ` 쓰이는 빵: ${u.slice(0, 3).join(', ')}${u.length > 3 ? '…' : ''}.` : ' 아직 이걸 쓰는 레시피가 없어.'), 'talk'); };
   const add = (i, n) => {
     if (paid) return; const id = ids[i]; sel = i;
     if (n > 0 && total() + ingPrice(id) > S.money) { sfx('no'); says(pick(PIPA.caro), 'idle'); return draw(); }
@@ -622,18 +622,18 @@ function openShop(disc = 1) {
   const pay = () => {
     const t = total(); if (paid) return; if (!t) { sfx('no'); return says(PIPA.vacio[0], 'idle'); }
     paid = true; S.money -= t; R.today.spent += t; for (const id of ids) if (cart[id]) S.ing[id] = (S.ing[id] || 0) + cart[id];
-    for (const k of SUP_ORDER) { const sp = SUP[k].ings.reduce((a, id) => a + (cart[id] || 0) * ingPrice(id), 0); if (!sp) continue; const l0 = supLvl(k), n0 = supStamps(k); S.sup[k] = (S.sup[k] || 0) + sp; const row = sh.querySelector(`.suprow[data-sup="${k}"] .stamps`); row.innerHTML = stampsHTML(k, supLvl(k) > l0 ? 8 : supStamps(k) - n0); if (supLvl(k) > l0) { const g = pick(SUP[k].ings); S.ing[g] = (S.ing[g] || 0) + 3; setTimeout(() => { sfx('fanfare'); ui.toast(`${face(SUP[k].face)} ${SUP[k].n}: tarjeta completa. Nivel ${supLvl(k)}, −${supLvl(k) * 4} % y 3 de ${ING[g].n.toLowerCase()} de regalo`, 'gold'); }, 1500); } }
+    for (const k of SUP_ORDER) { const sp = SUP[k].ings.reduce((a, id) => a + (cart[id] || 0) * ingPrice(id), 0); if (!sp) continue; const l0 = supLvl(k), n0 = supStamps(k); S.sup[k] = (S.sup[k] || 0) + sp; const row = sh.querySelector(`.suprow[data-sup="${k}"] .stamps`); row.innerHTML = stampsHTML(k, supLvl(k) > l0 ? 8 : supStamps(k) - n0); if (supLvl(k) > l0) { const g = pick(SUP[k].ings); S.ing[g] = (S.ing[g] || 0) + 3; setTimeout(() => { sfx('fanfare'); ui.toast(`${face(SUP[k].face)} ${SUP[k].n}: 카드 완성! ${supLvl(k)}단계, −${supLvl(k) * 4}%에 ${ING[g].n} 3개 덤`, 'gold'); }, 1500); } }
     ui.setMoney(S.money, true); sfx('stamp'); setTimeout(() => sfx('coin'), 180); says(pick(PIPA.paga), 'happy'); if (S.tut === 6) S.tut = 7; save();
-    const st = document.createElement('div'); st.className = 'stamp'; st.textContent = 'PAGADO'; sh.querySelector('.ticket').append(st);
+    const st = document.createElement('div'); st.className = 'stamp'; st.textContent = '결제 완료'; sh.querySelector('.ticket').append(st);
     els.forEach(e => { if (cart[e.dataset.id]) e.querySelector('.havej b').textContent = S.ing[e.dataset.id]; });
-    setTimeout(() => { if (!ui.modalOpen) return; ui.closeModal(); const d = W.st.despensa; burst('spark', d.ox, 1.6, d.oz, 14); burst('flour', d.ox - 0.3, 1.2, d.oz, 8); pan.act('joy'); let k = 0; for (const id of ids) if (cart[id]) setTimeout(() => ui.float(`+${cart[id]} ${ING[id].n.toLowerCase()}`, d.ox - 0.4, 2.2, d.oz, 'star'), 260 * k++); }, 1150);
+    setTimeout(() => { if (!ui.modalOpen) return; ui.closeModal(); const d = W.st.despensa; burst('spark', d.ox, 1.6, d.oz, 14); burst('flour', d.ox - 0.3, 1.2, d.oz, 8); pan.act('joy'); let k = 0; for (const id of ids) if (cart[id]) setTimeout(() => ui.float(`${ING[id].n} +${cart[id]}`, d.ox - 0.4, 2.2, d.oz, 'star'), 260 * k++); }, 1150);
   };
   els.forEach((e, i) => { e.onclick = (ev) => { if (ev.target.classList.contains('minus')) add(i, -1); else add(i, ev.shiftKey ? 5 : 1); }; e.oncontextmenu = (ev) => { ev.preventDefault(); add(i, -1); }; e.onmouseenter = () => { if (sel !== i) look(i); }; });
   sh.querySelector('#pay').onclick = pay; sh.querySelector('.x').onclick = () => ui.closeModal();
   ui.onKey = (k) => { const r = rows.findIndex(a => a.includes(sel)), c = rows[r].indexOf(sel), vr = (d) => { const nr = rows[Math.max(0, Math.min(rows.length - 1, r + d))]; return nr[Math.min(nr.length - 1, c)]; }; if (k === 'arrowright' || k === 'd') look(Math.min(ids.length - 1, sel + 1)); else if (k === 'arrowleft' || k === 'a') look(Math.max(0, sel - 1)); else if (k === 'arrowdown' || k === 's') look(vr(1)); else if (k === 'arrowup' || k === 'w') look(vr(-1)); else if (k === 'e' || k === ' ') add(sel, 1); else if (k === 'q' || k === 'backspace') add(sel, -1); else if (k === 'enter') pay(); };
   look(0, true); sfx('bell');
   const off = ids.find(id => R.market[id] <= 0.7);
-  says(disc < 1 ? 'En persona te quito un pellizco, que para eso vienes a verme.' : !S.metPipa ? PIPA.hola[0] + ' Por las mañanas estoy con el carro en la plaza y allí sale más barato.' : off ? `Hoy tengo ${ING[off].n.toLowerCase()} de oferta. ${pick(PIPA.abre)}` : pick(PIPA.abre), 'happy'); S.metPipa = true;
+  says(disc < 1 ? '직접 와 줬으니 조금 깎아줄게.' : !S.metPipa ? PIPA.hola[0] + ' 아침엔 광장에 수레를 펴는데 거기가 더 싸.' : off ? `오늘 ${ING[off].n} 세일이야. ${pick(PIPA.abre)}` : pick(PIPA.abre), 'happy'); S.metPipa = true;
 }
 function sfxPitch(n) { sfx(n % 5 === 0 ? 'good' : 'buy'); }
 
@@ -644,25 +644,25 @@ function openBook(tab, keep) {
   if (tab) bookTab = tab; if (!keep) sfx('page');
   const L = lvl(), canUp = UPG_ORDER.some(id => !S.up[id] && !S.build.includes(id) && (UPG[id].lvl || 0) <= L && S.money >= UPG[id].p);
   const canTr = TRACK_ORDER.some(id => trk(id) < TRACKS[id].max && S.money >= trCost(id));
-  const tabs = [['recetas', 'Recetas'], ['vecinos', 'Vecinos'], ['obras', 'Obras' + (canUp ? '<i class="dot"></i>' : '')], ['taller', 'Taller' + (canTr ? '<i class="dot"></i>' : '')], ...VIDA_TABS.map(([k, n]) => [k, n + (k === 'almanaque' && almReady() ? '<i class="dot"></i>' : '')]), ['logros', 'Logros']];
+  const tabs = [['recetas', '레시피'], ['vecinos', '이웃'], ['obras', '공사' + (canUp ? '<i class="dot"></i>' : '')], ['taller', '작업실' + (canTr ? '<i class="dot"></i>' : '')], ...VIDA_TABS.map(([k, n]) => [k, n + (k === 'almanaque' && almReady() ? '<i class="dot"></i>' : '')]), ['logros', '업적']];
   let left = '', list = [], VT = null;
   if (VIDA_TABS.some(t => t[0] === bookTab)) { VT = vidaTab(bookTab, () => openBook(bookTab, true)); left = VT.left; list = VT.list; if (!list.includes(bookSel[bookTab])) bookSel[bookTab] = VT.sel; } else
   if (bookTab === 'recetas') {
-    list = BREAD_ORDER; left = `<h2>Recetas</h2><div class="sub">${S.recipes.length} de ${BREAD_ORDER.length}. Cada vecino guarda una ficha: con dos corazones te la devuelve. Pulsa en las que faltan para ver cómo conseguirlas.</div><div class="thumbs scroll">` + list.map(id => { const k = S.recipes.includes(id), gv = NEIGH_ORDER.find(n => NEIGH[n].gives === id); return `<button class="th ${k ? '' : 'unk'}" data-id="${id}"><span class="stk"><img src="${ICON[id]}" alt=""></span>${k && R.shelf[id]?.length ? `<span class="mini">${R.shelf[id].length}</span>` : ''}${!k && gv && S.met[gv] ? `<span class="who"><img src="${XI.face[gv].idle}" alt=""></span>` : ''}${!k && S.asked?.[id] ? `<span class="mini red">${S.asked[id]}×</span>` : ''}</button>`; }).join('') + '</div>';
+    list = BREAD_ORDER; left = `<h2>레시피</h2><div class="sub">${S.recipes.length}/${BREAD_ORDER.length}장. 이웃마다 카드 한 장씩 갖고 있어: 하트 두 개면 돌려줘. 없는 걸 누르면 얻는 법이 보여.</div><div class="thumbs scroll">` + list.map(id => { const k = S.recipes.includes(id), gv = NEIGH_ORDER.find(n => NEIGH[n].gives === id); return `<button class="th ${k ? '' : 'unk'}" data-id="${id}"><span class="stk"><img src="${ICON[id]}" alt=""></span>${k && R.shelf[id]?.length ? `<span class="mini">${R.shelf[id].length}</span>` : ''}${!k && gv && S.met[gv] ? `<span class="who"><img src="${XI.face[gv].idle}" alt=""></span>` : ''}${!k && S.asked?.[id] ? `<span class="mini red">${S.asked[id]}×</span>` : ''}</button>`; }).join('') + '</div>';
   } else if (bookTab === 'vecinos') {
-    list = NEIGH_ORDER; left = `<h2>Vecinos</h2><div class="sub">Su pan favorito, bien hecho. Con dos corazones te devuelven una receta.</div><div class="thumbs c3 scroll" style="grid-template-columns:repeat(4,1fr)">` + list.map(id => { const k = S.met[id]; return `<button class="th photo ${k ? '' : 'unk'}" data-id="${id}"><span class="stk"><img src="${XI.face[id].idle}" alt=""></span><span class="cap">${k ? NEIGH[id].n : '???'}</span>${k ? `<span class="mini red">♥${hearts(id)}</span>` : ''}</button>`; }).join('') + '</div>';
+    list = NEIGH_ORDER; left = `<h2>이웃</h2><div class="sub">좋아하는 빵을 잘 구워 줘. 하트 두 개면 레시피를 돌려줘.</div><div class="thumbs c3 scroll" style="grid-template-columns:repeat(4,1fr)">` + list.map(id => { const k = S.met[id]; return `<button class="th photo ${k ? '' : 'unk'}" data-id="${id}"><span class="stk"><img src="${XI.face[id].idle}" alt=""></span><span class="cap">${k ? NEIGH[id].n : '???'}</span>${k ? `<span class="mini red">♥${hearts(id)}</span>` : ''}</button>`; }).join('') + '</div>';
   } else if (bookTab === 'logros') {
-    list = LOGROS.map(l => l[0]); const got = list.filter(id => S.ach[id]).length; left = `<h2>Logros</h2><div class="sub">${got} de ${list.length}. Cada uno deja unas monedas, y algunos traen una emisora nueva a la radio.</div><div class="thumbs scroll" style="grid-template-columns:repeat(6,1fr)">` + list.map(id => { const p = logroProg(id), on = S.ach[id]; return `<button class="th medal ${on ? 'on' : ''}" data-id="${id}"><span class="stk"><b>${on ? '★' : RADIO.some(x => x.need === id) ? '♪' : '·'}</b>${!on && p ? `<i style="--p:${Math.round(Math.min(1, p[0] / p[1]) * 100)}%"></i>` : ''}</span></button>`; }).join('') + '</div>';
+    list = LOGROS.map(l => l[0]); const got = list.filter(id => S.ach[id]).length; left = `<h2>업적</h2><div class="sub">${got}/${list.length}개. 업적마다 코인을 주고, 어떤 건 라디오 채널을 열어 줘.</div><div class="thumbs scroll" style="grid-template-columns:repeat(6,1fr)">` + list.map(id => { const p = logroProg(id), on = S.ach[id]; return `<button class="th medal ${on ? 'on' : ''}" data-id="${id}"><span class="stk"><b>${on ? '★' : RADIO.some(x => x.need === id) ? '♪' : '·'}</b>${!on && p ? `<i style="--p:${Math.round(Math.min(1, p[0] / p[1]) * 100)}%"></i>` : ''}</span></button>`; }).join('') + '</div>';
   } else if (bookTab === 'taller') {
     list = [...TRACK_ORDER, ...STAFF_ORDER]; const tIcon = { horno: XI.up.horno2, bandejas: XI.up.bandeja, ferment: XI.up.fermenta, mostrador: XI.up.t_mostrador, fama: XI.up.t_fama, lena: XI.up.t_lena }, sIcon = (id) => STAFF[id].look ? XI.face[id].happy : XI.up.t_amasadora; openBook.icon = (id) => TRACKS[id] ? tIcon[id] : sIcon(id);
-    left = `<h2>Taller</h2><div class="sub">Lo que mejora nivel a nivel y quien te quita trabajo de las manos. Jornales de hoy: ${wages()}.</div><div class="thumbs scroll"><div class="chap">Mejoras por niveles</div>` + TRACK_ORDER.map(id => `<button class="th" data-id="${id}"><span class="stk"><img src="${tIcon[id]}" alt=""></span><span class="mini ${trk(id) >= TRACKS[id].max ? '' : S.money >= trCost(id) ? 'red' : 'grey'}">${trk(id) >= TRACKS[id].max ? '★' : 'nv ' + trk(id)}</span></button>`).join('') + '<div class="chap">El equipo</div>' + STAFF_ORDER.map(id => { const lock = STAFF[id].lvl > L; return `<button class="th ${STAFF[id].look ? 'photo' : ''} ${lock ? 'unk' : ''}" data-id="${id}"><span class="stk"><img src="${sIcon(id)}" alt=""></span>${STAFF[id].look ? `<span class="cap">${lock ? '???' : STAFF[id].n.split(',')[0]}</span>` : ''}${S.staff[id] ? '<span class="mini">✓</span>' : lock ? '' : `<span class="mini ${S.money >= STAFF[id].p ? 'red' : 'grey'}">${STAFF[id].p}</span>`}</button>`; }).join('') + '</div>';
+    left = `<h2>작업실</h2><div class="sub">단계별 개선과 일손을 덜어 줄 직원들. 오늘 일당: ${wages()}.</div><div class="thumbs scroll"><div class="chap">단계별 개선</div>` + TRACK_ORDER.map(id => `<button class="th" data-id="${id}"><span class="stk"><img src="${tIcon[id]}" alt=""></span><span class="mini ${trk(id) >= TRACKS[id].max ? '' : S.money >= trCost(id) ? 'red' : 'grey'}">${trk(id) >= TRACKS[id].max ? '★' : 'nv ' + trk(id)}</span></button>`).join('') + '<div class="chap">직원</div>' + STAFF_ORDER.map(id => { const lock = STAFF[id].lvl > L; return `<button class="th ${STAFF[id].look ? 'photo' : ''} ${lock ? 'unk' : ''}" data-id="${id}"><span class="stk"><img src="${sIcon(id)}" alt=""></span>${STAFF[id].look ? `<span class="cap">${lock ? '???' : STAFF[id].n.split(',')[0]}</span>` : ''}${S.staff[id] ? '<span class="mini">✓</span>' : lock ? '' : `<span class="mini ${S.money >= STAFF[id].p ? 'red' : 'grey'}">${STAFF[id].p}</span>`}</button>`; }).join('') + '</div>';
   } else {
-    list = UPG_ORDER; left = `<h2>Obras</h2><div class="sub">Lo que ganas vuelve al obrador y a la plaza. La cuadrilla trabaja de noche.</div><div class="thumbs scroll">` + CAPS.map((c, ci) => `<div class="chap">${c}</div>` + list.filter(id => UPG[id].cap === ci).map(id => { const u = UPG[id], lock = (u.lvl || 0) > L; return `<button class="th ${lock ? 'unk' : ''}" data-id="${id}"><span class="stk"><img src="${XI.up[id]}" alt=""></span>${S.up[id] ? '<span class="mini">✓</span>' : S.build.includes(id) ? '<span class="mini gold">⚒</span>' : lock ? '' : `<span class="mini ${S.money >= u.p ? 'red' : 'grey'}">${u.p}</span>`}</button>`; }).join('')).join('') + '</div>';
+    list = UPG_ORDER; left = `<h2>공사</h2><div class="sub">번 돈은 공방과 광장으로 돌아가. 공사대는 밤에 일해.</div><div class="thumbs scroll">` + CAPS.map((c, ci) => `<div class="chap">${c}</div>` + list.filter(id => UPG[id].cap === ci).map(id => { const u = UPG[id], lock = (u.lvl || 0) > L; return `<button class="th ${lock ? 'unk' : ''}" data-id="${id}"><span class="stk"><img src="${XI.up[id]}" alt=""></span>${S.up[id] ? '<span class="mini">✓</span>' : S.build.includes(id) ? '<span class="mini gold">⚒</span>' : lock ? '' : `<span class="mini ${S.money >= u.p ? 'red' : 'grey'}">${u.p}</span>`}</button>`; }).join('')).join('') + '</div>';
   }
   if (!list.includes(bookSel[bookTab])) bookSel[bookTab] = bookTab === 'recetas' ? S.recipes[S.recipes.length - 1] : bookTab === 'vecinos' ? (list.find(id => S.met[id]) || list[0]) : bookTab === 'taller' ? list[0] : bookTab === 'logros' ? (list.find(id => !S.ach[id]) || list[0]) : (list.find(id => !S.up[id] && !S.build.includes(id) && (UPG[id].lvl || 0) <= L) || list[0]);
   const sh = ui.modal(`<div class="btabs">${tabs.map(([k, n]) => `<button class="btab ${k === bookTab ? 'on' : ''}" data-tab="${k}">${n}</button>`).join('')}</div><button class="x">✕</button>
-    <div class="bpage l">${left}<div class="bfoot"><button class="doorsign">Cerrar por hoy</button><span class="grow">${shelfCount() ? `Quedan ${shelfCount()} panes en el mostrador.` : 'El mostrador está vacío.'}</span></div></div><div class="rings"></div><div class="bpage r"></div>
-    <div class="hint-keys" style="position:absolute;left:0;right:0;bottom:-46px"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> elegir</span><span><kbd>Tab</kbd> pestaña</span><span><kbd>E</kbd> ${VT ? VT.hint : bookTab === 'obras' ? 'encargar' : bookTab === 'taller' ? 'comprar' : bookTab === 'recetas' ? 'cambiar precio' : 'mirar'}</span><span><kbd>L</kbd> cerrar</span></div>`, 'book');
+    <div class="bpage l">${left}<div class="bfoot"><button class="doorsign">오늘 장사 마감</button><span class="grow">${shelfCount() ? `진열대에 빵 ${shelfCount()}개 남음.` : '진열대가 비어 있어.'}</span></div></div><div class="rings"></div><div class="bpage r"></div>
+    <div class="hint-keys" style="position:absolute;left:0;right:0;bottom:-46px"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 고르기</span><span><kbd>Tab</kbd> 탭</span><span><kbd>E</kbd> ${VT ? VT.hint : bookTab === 'obras' ? '공사 맡기기' : bookTab === 'taller' ? '구매' : bookTab === 'recetas' ? '가격 바꾸기' : '보기'}</span><span><kbd>L</kbd> 닫기</span></div>`, 'book');
   if (keep) sh.style.animation = 'none';
   const right = sh.querySelector('.bpage.r'), ths = [...sh.querySelectorAll('.th')];
   const detail = (turn) => {
@@ -671,48 +671,48 @@ function openBook(tab, keep) {
     else if (bookTab === 'recetas') {
       const b = BREADS[id], giver = NEIGH_ORDER.find(n => NEIGH[n].gives === id);
       if (!S.recipes.includes(id)) {
-        const asked = S.asked?.[id] || 0, known = giver && S.met[giver], hh = giver ? hearts(giver) : 0, p = giver ? S.pts[giver] || 0 : 0, se = id === 'coca' ? 'verano' : id === 'calabaza' ? 'otoño' : null;
-        const how = id === 'rosca' ? ['La última ficha', 'La abuela la escondió detrás del horno. Aparecerá cuando el pueblo te haya devuelto todas las demás.', `Fichas devueltas: <b>${NEIGH_ORDER.filter(n => S.gave[n]).length} de ${NEIGH_ORDER.length}</b>`]
-          : se ? [`Llega con la feria de ${se}`, `Esta receta no la guarda nadie: se aprende el primer día de ${se}, cuando el pueblo monta la feria.`, `Estamos en <b>${season().n}</b>`]
-          : !giver ? ['Una ficha perdida', 'Nadie sabe quién la tiene.', '']
-          : !known ? ['La guarda alguien que aún no conoces', NEIGH[giver].lvl > L ? `Vendrá al obrador cuando tengas más fama: nivel ${NEIGH[giver].lvl + 1}, «${REP[NEIGH[giver].lvl].n}». La fama sube vendiendo pan bien hecho.` : 'Ya ronda por el pueblo. Atiéndele tú en el mostrador para conoceros.', '']
-          : [`La guarda ${NEIGH[giver].n}`, `Te la devuelve cuando lleguéis a dos corazones. El cariño sube sirviéndole su pan favorito bien hecho, charlando cuando pasea, con regalos del zurrón y llevándole sus encargos.`, `<span class="hearts">${'♥'.repeat(hh)}<i>${'♥'.repeat(Math.max(0, 2 - hh))}</i></span>${hh < 2 ? `<div class="minibar" style="flex:1"><i style="width:${Math.round(Math.min(1, p / HEART_AT[2]) * 100)}%"></i></div>` : ' ¡Ya casi! Charla con ' + NEIGH[giver].n + ' cuando pasee por la plaza.'}`];
-        h = `<div class="det"><div class="big"><div class="doily"><img src="${ICON[id]}" style="filter:brightness(0) opacity(.16)" alt=""></div><div><h3>${S.hint?.[id] ? BREADS[id].n : '¿¿¿???'}</h3><div class="ds">${S.hint?.[id] ? BREADS[id].d : 'Una ficha de la abuela que aún no ha vuelto a la libreta.'}</div></div></div>
-          <div class="lbl">Cómo conseguirla</div><div class="howto">${known ? `<span class="pic">${face(giver)}</span>` : giver ? `<span class="pic"><img src="${XI.face[giver].idle}" style="filter:brightness(0) opacity(.2)" alt=""></span>` : ''}<div><b>${how[0]}</b><p>${how[1]}</p></div></div>
-          ${how[2] ? `<div class="from">${how[2]}</div>` : ''}${known ? `<div class="lbl">A ${NEIGH[giver].n} se le van los ojos con</div><div class="likes">${NEIGH[giver].favs.map(f => `<span class="lk ${S.recipes.includes(f) ? '' : 'unk'}" title="${S.recipes.includes(f) ? BREADS[f].n : '???'}"><img src="${ICON[f]}" alt=""></span>`).join('')}</div>` : ''}
-          ${asked ? `<div class="from"><span>Te lo han pedido en el mostrador <b>${asked} ${asked === 1 ? 'vez' : 'veces'}</b>. El día que lo tengas, volará.</span></div>` : ''}</div>`;
+        const asked = S.asked?.[id] || 0, known = giver && S.met[giver], hh = giver ? hearts(giver) : 0, p = giver ? S.pts[giver] || 0 : 0, se = id === 'coca' ? '여름' : id === 'calabaza' ? '가을' : null;
+        const how = id === 'rosca' ? ['마지막 카드', '할머니가 화덕 뒤에 숨겨 두셨어. 마을 사람들이 나머지 카드를 모두 돌려주면 나타나.', `돌려받은 카드: <b>${NEIGH_ORDER.filter(n => S.gave[n]).length}/${NEIGH_ORDER.length}장</b>`]
+          : se ? [`${se} 장날에 생겨`, `이 레시피는 아무도 갖고 있지 않아: ${se} 첫날, 마을 장날에 배우게 돼.`, `지금은 <b>${season().n}</b>`]
+          : !giver ? ['잃어버린 카드', '누가 가졌는지 아무도 몰라.', '']
+          : !known ? ['아직 모르는 사람이 갖고 있어', NEIGH[giver].lvl > L ? `명성이 더 쌓이면 공방에 와: ${NEIGH[giver].lvl + 1}단계, "${REP[NEIGH[giver].lvl].n}". 명성은 빵을 잘 구워 팔면 올라.` : '이미 마을을 돌아다녀. 진열대에서 직접 응대하면 알게 될 거야.', '']
+          : [`${NEIGH[giver].n} 댁에 있어`, `하트 두 개가 되면 돌려줘. 애정은 좋아하는 빵을 잘 구워 주고, 산책할 때 이야기하고, 주머니 선물과 심부름 배달로 올라.`, `<span class="hearts">${'♥'.repeat(hh)}<i>${'♥'.repeat(Math.max(0, 2 - hh))}</i></span>${hh < 2 ? `<div class="minibar" style="flex:1"><i style="width:${Math.round(Math.min(1, p / HEART_AT[2]) * 100)}%"></i></div>` : ' 거의 다 됐어! 광장을 산책할 때 ' + NEIGH[giver].n + '와(과) 이야기해.'}`];
+        h = `<div class="det"><div class="big"><div class="doily"><img src="${ICON[id]}" style="filter:brightness(0) opacity(.16)" alt=""></div><div><h3>${S.hint?.[id] ? BREADS[id].n : '??????'}</h3><div class="ds">${S.hint?.[id] ? BREADS[id].d : '아직 공책으로 돌아오지 않은 할머니의 카드.'}</div></div></div>
+          <div class="lbl">얻는 법</div><div class="howto">${known ? `<span class="pic">${face(giver)}</span>` : giver ? `<span class="pic"><img src="${XI.face[giver].idle}" style="filter:brightness(0) opacity(.2)" alt=""></span>` : ''}<div><b>${how[0]}</b><p>${how[1]}</p></div></div>
+          ${how[2] ? `<div class="from">${how[2]}</div>` : ''}${known ? `<div class="lbl">${NEIGH[giver].n}의 최애 빵</div><div class="likes">${NEIGH[giver].favs.map(f => `<span class="lk ${S.recipes.includes(f) ? '' : 'unk'}" title="${S.recipes.includes(f) ? BREADS[f].n : '???'}"><img src="${ICON[f]}" alt=""></span>`).join('')}</div>` : ''}
+          ${asked ? `<div class="from"><span>진열대에서 <b>${asked}번</b>이나 찾았어. 구워 두면 날개 돋친 듯 팔릴 거야.</span></div>` : ''}</div>`;
       }
       else { const lv = S.prices[id] ?? 1; h = `<div class="det"><div class="big"><div class="doily"><img src="${ICON[id]}" alt=""></div><div><h3>${b.n}</h3><div class="ds">${b.d}</div></div></div>
-        <div class="lbl">Para una hornada de ${batchN()}</div><div class="ings">${Object.entries(b.ing).map(([k, n]) => ingChip(k, n, S.ing[k] || 0)).join('')}</div>
-        <div class="lbl">La etiqueta del precio</div><div class="tags3">${PRICE_LV.map((p, i) => `<button class="ptg ${i === lv ? 'on' : ''}" data-lv="${i}"><b>${p.n}</b><span>${Math.max(1, Math.round(b.price * p.k))} ${coin}</span><small>${['el pueblo te quiere antes', 'lo de siempre', 'solo cuela con ★★★'][i]}</small></button>`).join('')}</div>
-        <div class="from">${giver ? `<span class="pic">${face(giver, 'happy')}</span><span>Ficha que guardaba <b>${NEIGH[giver].n}</b></span>` : `<span class="pic">${face('pan', 'happy')}</span><span>De las que la abuela te enseñó de niña</span>`}<span style="margin-left:auto">Horneados: <b>${S.baked[id] || 0}</b> · maestría <b style="color:#d9861c">${'★'.repeat(mastery(id))}${'☆'.repeat(3 - mastery(id))}</b></span></div></div>`; }
+        <div class="lbl">한 판(${batchN()}개) 분량</div><div class="ings">${Object.entries(b.ing).map(([k, n]) => ingChip(k, n, S.ing[k] || 0)).join('')}</div>
+        <div class="lbl">가격표</div><div class="tags3">${PRICE_LV.map((p, i) => `<button class="ptg ${i === lv ? 'on' : ''}" data-lv="${i}"><b>${p.n}</b><span>${Math.max(1, Math.round(b.price * p.k))} ${coin}</span><small>${['마을 사랑이 먼저', '평소 가격', '★★★만 통함'][i]}</small></button>`).join('')}</div>
+        <div class="from">${giver ? `<span class="pic">${face(giver, 'happy')}</span><span><b>${NEIGH[giver].n}</b> 댁에 있던 카드</span>` : `<span class="pic">${face('pan', 'happy')}</span><span>어릴 때 할머니가 가르쳐 준 레시피</span>`}<span style="margin-left:auto">구운 횟수: <b>${S.baked[id] || 0}</b> · 숙련 <b style="color:#d9861c">${'★'.repeat(mastery(id))}${'☆'.repeat(3 - mastery(id))}</b></span></div></div>`; }
     } else if (bookTab === 'vecinos') {
       const N = NEIGH[id], hh = hearts(id), p = S.pts[id] || 0, nx = HEART_AT[hh + 1];
-      if (!S.met[id]) h = `<div class="det"><div class="big"><div class="polaroid"><img src="${XI.face[id].idle}" style="filter:brightness(0) opacity(.18)" alt=""><div class="cap">???</div></div><div><h3>Alguien por conocer</h3><div class="ds">${N.lvl > L ? `Vendrá cuando el obrador tenga más fama: «${REP[N.lvl].n}».` : 'Aún no ha pasado por el mostrador. Atiéndele tú en persona.'}</div></div></div></div>`;
+      if (!S.met[id]) h = `<div class="det"><div class="big"><div class="polaroid"><img src="${XI.face[id].idle}" style="filter:brightness(0) opacity(.18)" alt=""><div class="cap">???</div></div><div><h3>아직 모르는 사람</h3><div class="ds">${N.lvl > L ? `공방 명성이 "${REP[N.lvl].n}"이 되면 와.` : '아직 진열대에 온 적 없어. 직접 응대해 봐.'}</div></div></div></div>`;
       else h = `<div class="det"><div class="big"><div class="polaroid"><img src="${XI.face[id].happy}" alt=""><div class="cap">${N.n}</div></div><div><div class="hearts">${'♥'.repeat(hh)}<i>${'♥'.repeat(5 - hh)}</i></div>${nx ? `<div class="minibar"><i style="width:${Math.round((p - HEART_AT[hh]) / (nx - HEART_AT[hh]) * 100)}%"></i></div>` : ''}<div class="quote">«${N.hola[1]}»</div></div></div>
-        <div class="lbl">Se le van los ojos con</div><div class="likes">${N.favs.map(f => `<span class="lk ${S.recipes.includes(f) ? '' : 'unk'}" title="${S.recipes.includes(f) ? BREADS[f].n : '???'}"><img src="${ICON[f]}" alt=""></span>`).join('')}</div>${tasteHTML(id)}
-        <div class="from"><span class="pic"><img src="${ICON[N.gives]}" style="width:100%;height:100%;margin:0;${S.gave[id] ? '' : 'filter:brightness(0) opacity(.2)'}" alt=""></span><span>${S.gave[id] ? `Te devolvió la ficha de <b>${BREADS[N.gives].n.toLowerCase()}</b>` : 'Guarda una ficha de la abuela. Dos corazones y es tuya.'}</span></div></div>`;
+        <div class="lbl">최애 빵</div><div class="likes">${N.favs.map(f => `<span class="lk ${S.recipes.includes(f) ? '' : 'unk'}" title="${S.recipes.includes(f) ? BREADS[f].n : '???'}"><img src="${ICON[f]}" alt=""></span>`).join('')}</div>${tasteHTML(id)}
+        <div class="from"><span class="pic"><img src="${ICON[N.gives]}" style="width:100%;height:100%;margin:0;${S.gave[id] ? '' : 'filter:brightness(0) opacity(.2)'}" alt=""></span><span>${S.gave[id] ? `<b>${BREADS[N.gives].n}</b> 카드를 돌려줬어` : '할머니의 카드를 갖고 있어. 하트 두 개면 네 거야.'}</span></div></div>`;
     } else if (bookTab === 'logros') {
       const l = LOGROS.find(x => x[0] === id), on = S.ach[id], p = logroProg(id), st = RADIO.find(x => x.need === id);
       h = `<div class="det"><div class="big"><div class="bigmedal ${on ? 'on' : ''}"><b>${on ? '★' : '?'}</b></div><div><h3>${l[1]}</h3><div class="ds">${l[2]}.</div></div></div>
-        <div class="lbl">${on ? 'Conseguido' : 'Cómo vas'}</div>${on ? '<div style="min-height:44px"><span class="sealed">HECHO</span></div>' : p ? `<div class="lprog"><div class="minibar"><i style="width:${Math.round(Math.min(1, p[0] / p[1]) * 100)}%"></i></div><b>${Math.min(p[0], p[1])} de ${p[1]}</b></div>` : '<div class="ds" style="font:700 17px var(--hand);color:var(--soft);min-height:44px">Aún por conseguir.</div>'}
-        <div class="lbl">Premio</div><div class="prizes"><span class="pz"><span class="coin sm"></span> ${l[3]} monedas</span>${st ? `<span class="pz mus">♪ Emisora «${on ? st.n : '¿…?'}» en la radio</span>` : ''}</div>
-        <div class="from"><span>Logros: <b>${LOGROS.filter(x => S.ach[x[0]]).length} de ${LOGROS.length}</b></span><span style="margin-left:auto">Emisoras en el aire: <b>${RADIO.filter(stOpen).length} de ${RADIO.length}</b></span></div></div>`;
+        <div class="lbl">${on ? '달성' : '진행 상황'}</div>${on ? '<div style="min-height:44px"><span class="sealed">완료</span></div>' : p ? `<div class="lprog"><div class="minibar"><i style="width:${Math.round(Math.min(1, p[0] / p[1]) * 100)}%"></i></div><b>${Math.min(p[0], p[1])}/${p[1]}</b></div>` : '<div class="ds" style="font:700 17px var(--hand);color:var(--soft);min-height:44px">아직 미달성.</div>'}
+        <div class="lbl">보상</div><div class="prizes"><span class="pz"><span class="coin sm"></span> ${l[3]}코인</span>${st ? `<span class="pz mus">♪ 라디오 채널 \"${on ? st.n : '???'}\"</span>` : ''}</div>
+        <div class="from"><span>업적: <b>${LOGROS.filter(x => S.ach[x[0]]).length}/${LOGROS.length}</b></span><span style="margin-left:auto">열린 채널: <b>${RADIO.filter(stOpen).length}/${RADIO.length}</b></span></div></div>`;
     } else if (bookTab === 'taller') {
       if (TRACKS[id]) { const T = TRACKS[id], lv = trk(id), mx = lv >= T.max, c = trCost(id);
         h = `<div class="det"><div class="big"><div class="blue"><img src="${openBook.icon(id)}" alt=""></div><div><h3>${T.n}</h3><div class="ds">${T.d}</div></div></div>
-          <div class="lbl">Nivel ${lv} de ${T.max}</div><div class="pips">${Array.from({ length: T.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div>
-          <div style="display:flex;align-items:center;gap:16px;min-height:64px;margin-top:14px">${mx ? '<span class="sealed">AL MÁXIMO</span>' : `<button class="btn ${S.money >= c ? 'main' : ''}" id="tbuy" ${S.money < c ? 'disabled' : ''}>Subir a nivel ${lv + 1} · ${c} ${coin}</button><span class="ds" style="font:700 16px var(--hand);color:var(--soft)">${S.money >= c ? 'Se nota al momento.' : `Te faltan ${c - S.money}.`}</span>`}</div>
-          <div class="from"><span>${id === 'bandejas' ? `Ahora: <b>${batchN()} piezas</b> por hornada` : id === 'fama' ? `Ahora: <b>+${lv}</b> clientes al día` : `Ahora: <b>+${lv * { horno: 8, ferment: 7, mostrador: 8, lena: 12 }[id]} %</b>`}</span><span style="margin-left:auto">En el monedero: <b>${S.money}</b> ${coin}</span></div></div>`; }
+          <div class="lbl">${lv}/${T.max}단계</div><div class="pips">${Array.from({ length: T.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div>
+          <div style="display:flex;align-items:center;gap:16px;min-height:64px;margin-top:14px">${mx ? '<span class="sealed">최고 단계</span>' : `<button class="btn ${S.money >= c ? 'main' : ''}" id="tbuy" ${S.money < c ? 'disabled' : ''}>${lv + 1}단계로 올리기 · ${c} ${coin}</button><span class="ds" style="font:700 16px var(--hand);color:var(--soft)">${S.money >= c ? '바로 효과 있어.' : `${c - S.money}코인 모자라.`}</span>`}</div>
+          <div class="from"><span>${id === 'bandejas' ? `지금: 한 판에 <b>${batchN()}개</b>` : id === 'fama' ? `지금: 하루 손님 <b>+${lv}명</b>` : `Ahora: <b>+${lv * { horno: 8, ferment: 7, mostrador: 8, lena: 12 }[id]} %</b>`}</span><span style="margin-left:auto">지갑: <b>${S.money}</b> ${coin}</span></div></div>`; }
       else { const P = STAFF[id], lock = P.lvl > L, own = S.staff[id];
-        h = `<div class="det"><div class="big">${P.look ? `<div class="polaroid"><img src="${XI.face[id][own ? 'happy' : 'idle']}" ${lock ? 'style="filter:brightness(0) opacity(.18)"' : ''} alt=""><div class="cap">${lock ? '???' : P.n.split(',')[0]}</div></div>` : `<div class="blue"><img src="${openBook.icon(id)}" alt=""></div>`}<div><h3>${lock ? 'Alguien por contratar' : P.n}</h3><div class="ds">${lock ? `Hace falta más fama: nivel ${P.lvl + 1}, «${REP[P.lvl].n}».` : P.d}</div></div></div>
-          <div class="lbl">${P.wage ? `Jornal: ${P.wage} al día` : 'Sin jornal'}</div><div style="display:flex;align-items:center;gap:16px;min-height:64px">${own ? '<span class="sealed">EN EL EQUIPO</span>' : lock ? `<span class="sealed lock">NIVEL ${P.lvl + 1}</span>` : `<button class="btn ${S.money >= P.p ? 'main' : ''}" id="tbuy" ${S.money < P.p ? 'disabled' : ''}>${P.look ? 'Contratar' : 'Comprar'} · ${P.p} ${coin}</button>`}</div>
-          <div class="from"><span>Jornales al cierre: <b>${wages()}</b> ${coin}</span><span style="margin-left:auto">En el monedero: <b>${S.money}</b> ${coin}</span></div></div>`; }
+        h = `<div class="det"><div class="big">${P.look ? `<div class="polaroid"><img src="${XI.face[id][own ? 'happy' : 'idle']}" ${lock ? 'style="filter:brightness(0) opacity(.18)"' : ''} alt=""><div class="cap">${lock ? '???' : P.n.split(',')[0]}</div></div>` : `<div class="blue"><img src="${openBook.icon(id)}" alt=""></div>`}<div><h3>${lock ? '고용할 수 있는 사람' : P.n}</h3><div class="ds">${lock ? `명성이 더 필요해: ${P.lvl + 1}단계, "${REP[P.lvl].n}".` : P.d}</div></div></div>
+          <div class="lbl">${P.wage ? `일당: 하루 ${P.wage}코인` : '일당 없음'}</div><div style="display:flex;align-items:center;gap:16px;min-height:64px">${own ? '<span class="sealed">함께 일하는 중</span>' : lock ? `<span class="sealed lock">${P.lvl + 1}단계 필요</span>` : `<button class="btn ${S.money >= P.p ? 'main' : ''}" id="tbuy" ${S.money < P.p ? 'disabled' : ''}>${P.look ? '고용' : '구매'} · ${P.p} ${coin}</button>`}</div>
+          <div class="from"><span>마감 시 일당: <b>${wages()}</b> ${coin}</span><span style="margin-left:auto">지갑: <b>${S.money}</b> ${coin}</span></div></div>`; }
     } else {
       const u = UPG[id], lock = (u.lvl || 0) > L, own = S.up[id], wip = S.build.includes(id);
-      h = `<div class="det"><div class="big"><div class="blue"><img src="${XI.up[id]}" alt=""></div><div><h3>${lock ? 'Obra por descubrir' : u.n}</h3><div class="ds">${lock ? `La cuadrilla no se fía todavía. Hace falta más fama: nivel ${u.lvl + 1}, «${REP[u.lvl].n}».` : u.d}</div></div></div>
-        <div class="lbl">${CAPS[u.cap]}</div><div style="display:flex;align-items:center;gap:16px;min-height:64px">${own && id === 'reforma' ? `<span class="sealed">HECHO</span><span class="seg">${[['miel', 'Miel'], ['mar', 'Mar'], ['fresa', 'Fresa'], ['menta', 'Menta']].map(([k, n]) => `<button class="btn sm ${S.style === k ? 'main' : ''}" data-style="${k}">${n}</button>`).join(' ')}</span>` : own ? '<span class="sealed">HECHO</span>' : wip ? '<span class="sealed wip">EN OBRAS</span><span class="ds" style="font:700 16px var(--hand);color:var(--soft)">Estará mañana al abrir.</span>' : lock ? `<span class="sealed lock">NIVEL ${u.lvl + 1}</span>` : `<button class="btn ${S.money >= u.p ? 'main' : ''}" id="order" ${S.money < u.p ? 'disabled' : ''}>Encargar · ${u.p} ${coin}</button><span class="ds" style="font:700 16px var(--hand);color:var(--soft)">${S.money >= u.p ? 'La cuadrilla viene esta noche.' : `Te faltan ${u.p - S.money}.`}</span>`}</div>
-        <div class="from"><span>Obras hechas: <b>${UPG_ORDER.filter(x => S.up[x]).length} de ${UPG_ORDER.length}</b></span><span style="margin-left:auto">En el monedero: <b>${S.money}</b> ${coin}</span></div></div>`;
+      h = `<div class="det"><div class="big"><div class="blue"><img src="${XI.up[id]}" alt=""></div><div><h3>${lock ? '미발견 공사' : u.n}</h3><div class="ds">${lock ? `공사대가 아직 마음을 안 놓아. 명성이 더 필요해: ${u.lvl + 1}단계, "${REP[u.lvl].n}".` : u.d}</div></div></div>
+        <div class="lbl">${CAPS[u.cap]}</div><div style="display:flex;align-items:center;gap:16px;min-height:64px">${own && id === 'reforma' ? `<span class="sealed">완료</span><span class="seg">${[['miel', '꿀'], ['mar', '바다'], ['fresa', '딸기'], ['menta', '민트']].map(([k, n]) => `<button class="btn sm ${S.style === k ? 'main' : ''}" data-style="${k}">${n}</button>`).join(' ')}</span>` : own ? '<span class="sealed">완료</span>' : wip ? '<span class="sealed wip">공사 중</span><span class="ds" style="font:700 16px var(--hand);color:var(--soft)">내일 아침에 완공.</span>' : lock ? `<span class="sealed lock">${u.lvl + 1}단계 필요</span>` : `<button class="btn ${S.money >= u.p ? 'main' : ''}" id="order" ${S.money < u.p ? 'disabled' : ''}>공사 맡기기 · ${u.p} ${coin}</button><span class="ds" style="font:700 16px var(--hand);color:var(--soft)">${S.money >= u.p ? '공사대가 오늘 밤에 와.' : `${u.p - S.money}코인 모자라.`}</span>`}</div>
+        <div class="from"><span>완료한 공사: <b>${UPG_ORDER.filter(x => S.up[x]).length}/${UPG_ORDER.length}</b></span><span style="margin-left:auto">지갑: <b>${S.money}</b> ${coin}</span></div></div>`;
     }
     right.innerHTML = h; if (turn) { right.classList.remove('turn'); void right.offsetWidth; right.classList.add('turn'); }
     right.querySelectorAll('.ptg').forEach(b => b.onclick = () => { S.prices[id] = Number(b.dataset.lv); sfx('stamp'); save(); detail(); });
@@ -738,13 +738,13 @@ function openBook(tab, keep) {
 function buyTaller(id) {
   const T = TRACKS[id], c = T ? trCost(id) : STAFF[id].p; if (S.money < c || (T ? trk(id) >= T.max : S.staff[id])) return sfx('no');
   S.money -= c; R.today.spent += c; if (T) S.tr[id] = trk(id) + 1; else S.staff[id] = true; ui.setMoney(S.money, true); sfx('stamp'); setTimeout(() => sfx(T ? 'good' : 'fanfare'), 140); save(); applyUpgrades(); openBook('taller', true);
-  ui.toast(T ? `${T.n}: nivel ${trk(id)}` : `${STAFF[id].n} ya es del equipo`, 'gold'); if (!T) { pan.act('joy'); burst('confetti', pan.x, 1.8, pan.z, 40); }
+  ui.toast(T ? `${T.n}: ${trk(id)}단계` : `${STAFF[id].n} 합류 완료`, 'gold'); if (!T) { pan.act('joy'); burst('confetti', pan.x, 1.8, pan.z, 40); }
 }
 function orderWork(id) {
   const u = UPG[id]; if (S.money < u.p || S.up[id] || S.build.includes(id)) return sfx('no');
   S.money -= u.p; R.today.spent += u.p; S.build.push(id); ui.setMoney(S.money, true); sfx('stamp'); setTimeout(() => sfx('coin'), 150); save();
   setWip(id, u.at, true); openBook('obras', true);
-  ui.toast(`<img src="${XI.up[id]}" alt="">Encargado: ${u.n}. Mañana estará.`, 'gold'); pan.act('joy'); pan.say('happy', 2);
+  ui.toast(`<img src="${XI.up[id]}" alt="">공사 맡김: ${u.n}. 내일 완공.`, 'gold'); pan.act('joy'); pan.say('happy', 2);
 }
 function applyUpgrades() {
   for (const id of UPG_ORDER) if (S.up[id]) setUpgrade(id, true);
@@ -757,7 +757,7 @@ function applyUpgrades() {
 }
 function updateReveal(dt) {
   const id = R.reveal[0], u = UPG[id]; R.revT += dt;
-  if (R.revT - dt <= 0.9 && R.revT > 0.9) { sfx('fanfare'); burst('confetti', u.at[0], u.at[1] + 1, u.at[2], 70, { spread: 3 }); burst('spark', u.at[0], u.at[1], u.at[2], 24); ui.toast(`<img src="${XI.up[id]}" alt="">¡Obra terminada! ${u.n}`, 'gold'); if (id === 'miga' && miga) miga.act('wave'); if (id === 'huerto') setTimeout(() => ui.toast('Nuevo: entra al huerto por la cancela. Siembra lo de la estación, riega cada día y cosecha. Todo va al zurrón de la libreta', 'good'), 2800); }
+  if (R.revT - dt <= 0.9 && R.revT > 0.9) { sfx('fanfare'); burst('confetti', u.at[0], u.at[1] + 1, u.at[2], 70, { spread: 3 }); burst('spark', u.at[0], u.at[1], u.at[2], 24); ui.toast(`<img src="${XI.up[id]}" alt="">공사 완료! ${u.n}`, 'gold'); if (id === 'miga' && miga) miga.act('wave'); if (id === 'huerto') setTimeout(() => ui.toast('새 기능: 문을 열고 텃밭에 들어가 봐. 제철 작물을 심고, 매일 물을 주고, 수확해. 모두 공책 주머니로 가', 'good'), 2800); }
   if (R.revT > 3.4 || (pressE && R.revT > 1.2)) { R.reveal.shift(); R.revT = 0; if (!R.reveal.length) mode = 'play'; }
   pressE = false;
 }
@@ -775,14 +775,14 @@ function endDay() {
   ui.fade(0.5); music('eve');
   R.showSum = () => {
     if (ui.dialogOpen) return;
-    const rows = [['Panes vendidos', t.sold], ['Ventas', '+' + t.income], ['Propinas', '+' + t.tips]]; if (stall) rows.push(['Puesto de la plaza', '+' + stall]); rows.push(['Colmado, obras y casa', '−' + t.spent]); if (t.orders) rows.splice(3, 0, ['Encargos', '+' + t.orders]); if (t.reparto) rows.splice(3, 0, ['Reparto a la fonda', '+' + t.reparto]); if (t.zurron) rows.splice(3, 0, ['Zurrón y feria', '+' + t.zurron]); if (wg) rows.push(['Jornales del equipo', '−' + wg]); if (inter) rows.push(['La lata de la abuela', '+' + inter + ' dentro']);
+    const rows = [['판 빵', t.sold], ['판매', '+' + t.income], ['팁', '+' + t.tips]]; if (stall) rows.push(['광장 노점', '+' + stall]); rows.push(['잡화점·공사·집', '−' + t.spent]); if (t.orders) rows.splice(3, 0, ['주문 배달', '+' + t.orders]); if (t.reparto) rows.splice(3, 0, ['주막 납품', '+' + t.reparto]); if (t.zurron) rows.splice(3, 0, ['주머니·장날', '+' + t.zurron]); if (wg) rows.push(['직원 일당', '−' + wg]); if (inter) rows.push(['할머니의 저금통', '+' + inter + ' 이자']);
     let d = 0.5; const line = (a, b, cls = '') => `<div class="rl ${cls}" style="animation-delay:${(d += 0.32).toFixed(2)}s"><span>${a}</span><span>${b}</span></div>`;
-    const note = `${t.lost ? `${t.lost} ${t.lost === 1 ? 'persona se fue' : 'personas se fueron'} sin pan. Mañana, más masa. ` : t.sold ? 'Nadie se fue con las manos vacías. ' : 'Hoy el mostrador ha estado tranquilo. '}${left ? (S.up.puesto ? `Los ${left} panes que sobraban se vendieron en el puesto.` : `Sobraron ${left}: ${kept ? `guardas ${kept} para venderlos mañana como pan de ayer, más baratos` : ''}${kept && left > kept ? ' y ' : ''}${left > kept ? `dejas ${left - kept} en el banco de la plaza${gift ? ` (+${gift} ♥)` : ''}` : ''}.`) : ''}${lostDough ? ' La masa a medias no aguanta la noche; mañana será otra.' : ''}`;
-    const sh = ui.modal(`<img class="logo-s" src="${logoURL()}" alt=""><div class="rh">CIERRE DE CAJA · DÍA ${S.day}${top ? `<br>lo más pedido: ${BREADS[top[0]].n.toLowerCase()}` : ''}</div>
-      ${rows.map(r => line(r[0], r[1])).join('')}${line('BALANCE', (net >= 0 ? '+' : '−') + Math.abs(net) + ' ' + coin, 'tot')}${line('Cariño del pueblo', '+' + (t.rep + gift) + ' ♥')}
-      <div class="rl note" style="animation-delay:${(d += 0.4).toFixed(2)}s">${note}</div>${tom.length ? `<div class="rl tom" style="animation-delay:${(d += 0.4).toFixed(2)}s"><b>MAÑANA</b>${tom.map(x => `<span>${x}</span>`).join('')}</div>` : ''}<button class="btn main" style="animation-delay:${(d + 0.5).toFixed(2)}s">A dormir</button>`, 'receipt');
+    const note = `${t.lost ? `${t.lost}명이 빵 없이 돌아갔어. 내일은 반죽을 더. ` : t.sold ? '빈손으로 돌아간 사람이 없어. ' : '오늘 진열대는 한산했어. '}${left ? (S.up.puesto ? `남은 빵 ${left}개는 노점에서 다 팔렸어.` : `남은 ${left}개: ${kept ? `${kept}개는 어제 빵으로 싸게 팔도록 보관` : ''}${kept && left > kept ? ', ' : ''}${left > kept ? `${left - kept}개는 광장 벤치에 둠${gift ? ` (+${gift} ♥)` : ''}` : ''}.`) : ''}${lostDough ? ' 하던 반죽은 밤을 못 넘겨. 내일 새로 반죽해.' : ''}`;
+    const sh = ui.modal(`<img class="logo-s" src="${logoURL()}" alt=""><div class="rh">마감 정산 · ${S.day}일차${top ? `<br>가장 많이 팔림: ${BREADS[top[0]].n}` : ''}</div>
+      ${rows.map(r => line(r[0], r[1])).join('')}${line('합계', (net >= 0 ? '+' : '−') + Math.abs(net) + ' ' + coin, 'tot')}${line('마을의 애정', '+' + (t.rep + gift) + ' ♥')}
+      <div class="rl note" style="animation-delay:${(d += 0.4).toFixed(2)}s">${note}</div>${tom.length ? `<div class="rl tom" style="animation-delay:${(d += 0.4).toFixed(2)}s"><b>내일</b>${tom.map(x => `<span>${x}</span>`).join('')}</div>` : ''}<button class="btn main" style="animation-delay:${(d + 0.5).toFixed(2)}s">잠자러 가기</button>`, 'receipt');
     for (let i = 0; i < rows.length + 2; i++) setTimeout(() => sfx('tick'), 820 + i * 320);
-    setTimeout(() => { if (!sh.isConnected) return; sfx('stamp'); const st = document.createElement('div'); st.className = 'stamp'; st.textContent = net >= 0 ? 'BUEN DÍA' : 'CAJA CERRADA'; sh.append(st); }, 900 + (rows.length + 2) * 320);
+    setTimeout(() => { if (!sh.isConnected) return; sfx('stamp'); const st = document.createElement('div'); st.className = 'stamp'; st.textContent = net >= 0 ? '좋은 하루' : '마감 완료'; sh.append(st); }, 900 + (rows.length + 2) * 320);
     let gone = false; const go = () => { if (gone) return; gone = true; R.showSum = null; ui.closeModal(); ui.fade(1); setTimeout(() => { S.day++; startDay(); ui.fade(0); }, 800); };
     sh.querySelector('.btn').onclick = go; ui.onKey = (k) => { if (k === 'e' || k === 'enter') go(); };
   }; setTimeout(R.showSum, 700);
@@ -801,7 +801,7 @@ function startFiesta() {
     cam.zoomTo = 0.8; cam.pitchTo = 0.15; ui.fade(0); music('fiesta');
   }, 900);
 }
-const FIESTA_CARDS = ['La noche de la Hornada', 'Ocho roscas, un pueblo entero y el horno de la abuela otra vez caliente.', 'En Migas el pan nunca fue solo pan.<small>Era la excusa para juntarse.</small>', 'Gracias por hornear.<small>Pantastic! · un juego de Pan para Pan</small>'];
+const FIESTA_CARDS = ['오나다의 밤', '로스카 여덟 개, 온 마을 사람들, 그리고 다시 따뜻해진 할머니의 화덕.', '미가스에서 빵은 그저 빵이 아니었어.<small>함께 모이는 이유였지.</small>', '구워 줘서 고마워.<small>Pantastic! · 팬이 팬에게 바치는 게임</small>'];
 function updateFiesta(dt) {
   const f = fiesta; if (!f) return; f.t += dt;
   cam.yawTo = Math.sin(f.t * 0.12) * 0.5;
@@ -811,7 +811,7 @@ function updateFiesta(dt) {
   const k = Math.floor((f.t - 1.5) / 6.5);
   if (k !== f.card && k >= 0 && k < FIESTA_CARDS.length) { f.card = k; ui.card(FIESTA_CARDS[k], k === FIESTA_CARDS.length - 1 ? 0 : 6000); if (k === 0) sfx('fanfare'); }
   if (f.t > 1.5 + 6.5 * FIESTA_CARDS.length && !f.btn) {
-    f.btn = true; const d = ui.card(`${FIESTA_CARDS[3]}<br><button class="btn main" style="margin-top:18px;pointer-events:auto">Seguir horneando</button>`, 0); d.style.pointerEvents = 'auto';
+    f.btn = true; const d = ui.card(`${FIESTA_CARDS[3]}<br><button class="btn main" style="margin-top:18px;pointer-events:auto">계속 굽기</button>`, 0); d.style.pointerEvents = 'auto';
     d.querySelector('button').onclick = () => { d.remove(); ui.fade(1); setTimeout(() => { for (const g of f.guests) scene.remove(g.root); fiesta = null; cam.yawTo = 0; cam.pitchTo = 0; cam.zoomTo = 0.72; if (!S.up.farolillos) setUpgrade('farolillos', false); if (miga) { miga.root.position.y = 0.48; miga.x = -1; miga.z = -3.85; miga.action = null; } pan.action = null; S.day++; startDay(); ui.fade(0); }, 800); };
   }
 }
@@ -820,65 +820,65 @@ function updateFiesta(dt) {
 function findAction() {
   const px = pan.x, pz = pan.z, c = R.carry;
   if (R.fishing) return null; { const va = vidaAction(px, pz, c); if (va) return va; if (R.zone === 'huerta') return null; }
-  if (R.zone === 'rio') { const Z = W.zones.rio; if (Math.hypot(px - Z.st.muelle[0], pz - Z.st.muelle[1]) < 1.3) return { text: 'Echar la caña', pos: [Z.bob[0], 1.5, Z.bob[1] + 1.2], fn: startFish }; if (Math.hypot(px - Z.st.salir[0], pz - Z.st.salir[1]) < 1.2) return { text: 'Volver al pueblo', pos: [Z.st.salir[0], 1.2, Z.st.salir[1]], fn: () => travel(null) }; return null; }
+  if (R.zone === 'rio') { const Z = W.zones.rio; if (Math.hypot(px - Z.st.muelle[0], pz - Z.st.muelle[1]) < 1.3) return { text: '낚싯대 던지기', pos: [Z.bob[0], 1.5, Z.bob[1] + 1.2], fn: startFish }; if (Math.hypot(px - Z.st.salir[0], pz - Z.st.salir[1]) < 1.2) return { text: '마을로 돌아가기', pos: [Z.st.salir[0], 1.2, Z.st.salir[1]], fn: () => travel(null) }; return null; }
   if (R.zone === 'fonda' || R.zone === 'molino') {
     const Z = W.zones[R.zone], near = (k, d = 1.5) => Math.hypot(px - Z.st[k][0], pz - Z.st[k][1]) < d, n = zoneCh[R.zone]?.[0];
-    if (R.zone === 'fonda' && near('charca')) return { text: c?.stage === 'baked' ? 'Ofrecerle la bandeja a Charca' : 'Hablar con Charca', pos: [Z.npc[0], 2.3, Z.npc[1] + 0.8], fn: openFonda, cust: n && { ch: n } };
-    if (R.zone === 'molino' && near('tejo')) return { text: 'Hablar con Tejo', pos: [Z.npc[0], 2.3, Z.npc[1]], fn: openMolino, cust: n && { ch: n } };
-    if (near('salir', 1.2)) return { text: 'Volver al pueblo', pos: [Z.st.salir[0], 1.2, Z.st.salir[1]], fn: () => travel(null) };
+    if (R.zone === 'fonda' && near('charca')) return { text: c?.stage === 'baked' ? '차르카에게 철판 건네기' : '차르카와 이야기', pos: [Z.npc[0], 2.3, Z.npc[1] + 0.8], fn: openFonda, cust: n && { ch: n } };
+    if (R.zone === 'molino' && near('tejo')) return { text: '테호와 이야기', pos: [Z.npc[0], 2.3, Z.npc[1]], fn: openMolino, cust: n && { ch: n } };
+    if (near('salir', 1.2)) return { text: '마을로 돌아가기', pos: [Z.st.salir[0], 1.2, Z.st.salir[1]], fn: () => travel(null) };
     return null;
   }
   if (R.zone === 'home') {
     const H = W.home.st, near = (k, d = 1.25) => Math.hypot(px - H[k][0], pz - H[k][1]) < d;
-    if (near('cama')) return R.time < 12 * 60 ? { text: 'Tu cama. Aún es pronto para acostarse', ok: false, pos: [62.4, 1.9, -4.7], fn: () => sfx('no') } : { text: 'Acostarse y cerrar el día', pos: [62.4, 1.9, -4.7], fn: endDay, hold: true };
-    if (near('lata')) return { text: 'La lata de la abuela', pos: [56.9, 2.0, -5.4], fn: openLata };
-    if (near('vitrina')) return { text: 'Vitrina y diario', pos: [59.4, 2.9, -5.8], fn: openVitrina };
-    if (near('catalogo')) return { text: 'Hojear el catálogo de muebles', pos: [63.2, 1.6, -1.5], fn: openCatalog };
-    if (near('armario')) return { text: 'Abrir el armario', pos: [56.6, 2.7, -3.55], fn: openWardrobe };
-    if (near('salir', 1.1)) return { text: 'Salir a la calle', pos: [60, 1.2, -0.3], fn: () => goHome(false) };
+    if (near('cama')) return R.time < 12 * 60 ? { text: '네 침대. 자기엔 아직 일러', ok: false, pos: [62.4, 1.9, -4.7], fn: () => sfx('no') } : { text: '잠들고 하루 마무리', pos: [62.4, 1.9, -4.7], fn: endDay, hold: true };
+    if (near('lata')) return { text: '할머니의 저금통', pos: [56.9, 2.0, -5.4], fn: openLata };
+    if (near('vitrina')) return { text: '진열장과 일기', pos: [59.4, 2.9, -5.8], fn: openVitrina };
+    if (near('catalogo')) return { text: '가구 카탈로그 넘겨보기', pos: [63.2, 1.6, -1.5], fn: openCatalog };
+    if (near('armario')) return { text: '옷장 열기', pos: [56.6, 2.7, -3.55], fn: openWardrobe };
+    if (near('salir', 1.1)) return { text: '밖으로 나가기', pos: [60, 1.2, -0.3], fn: () => goHome(false) };
     return null;
   }
-  if (c?.stage === 'order') { const o = R.orders[c.o], h = W.homes[o.who]; if (Math.hypot(px - h.out[0], pz - h.out[1]) < 1.9) return { text: `Entregar el encargo en casa de ${NEIGH[o.who].n}`, pos: [h.door[0], 2.3, h.door[1]], fn: () => deliverHome(o) }; if (Math.hypot(px - W.boardPos[0], pz - W.boardPos[1]) < 1.9) return { text: 'Dejarlo aquí: que pase a recogerlo (sin propina)', pos: [W.boardPos[0], 2.3, W.boardPos[1]], fn: () => finishOrder(o, false), hold: true }; }
+  if (c?.stage === 'order') { const o = R.orders[c.o], h = W.homes[o.who]; if (Math.hypot(px - h.out[0], pz - h.out[1]) < 1.9) return { text: `${NEIGH[o.who].n} 댁에 주문 배달`, pos: [h.door[0], 2.3, h.door[1]], fn: () => deliverHome(o) }; if (Math.hypot(px - W.boardPos[0], pz - W.boardPos[1]) < 1.9) return { text: '여기 두기: 직접 찾으러 옴 (팁 없음)', pos: [W.boardPos[0], 2.3, W.boardPos[1]], fn: () => finishOrder(o, false), hold: true }; }
   if (Math.hypot(px - W.boardPos[0], pz - W.boardPos[1]) < 1.9 && !R.zone) {
     const open = R.orders.filter(o => !o.done && !o.out), rdy = open.find(o => ordHave(o) >= o.n), pos = [W.boardPos[0], 2.3, W.boardPos[1]];
-    if (rdy && (!c || (c.stage === 'baked' && c.id === rdy.bread && !c.burnt))) return { text: `Preparar el encargo de ${NEIGH[rdy.who].n}${rdy.late ? ' (tarde: media paga)' : ''}`, pos, fn: () => takeOrder(rdy) };
-    if (!R.oferta && S.tut >= 7 && !c) return { text: 'Escribir la oferta del día', pos, fn: openOferta };
-    if (open.length) { const o = open[0], have = ordHave(o); return { text: `Encargo de ${NEIGH[o.who].n}: llevas ${have} de ${o.n} ${BREADS[o.bread].pl}. Hornea lo que falta y vuelve`, ok: false, pos, fn: () => sfx('no') }; }
+    if (rdy && (!c || (c.stage === 'baked' && c.id === rdy.bread && !c.burnt))) return { text: `${NEIGH[rdy.who].n} 주문 준비${rdy.late ? ' (늦음: 반액)' : ''}`, pos, fn: () => takeOrder(rdy) };
+    if (!R.oferta && S.tut >= 7 && !c) return { text: '오늘의 세일 쓰기', pos, fn: openOferta };
+    if (open.length) { const o = open[0], have = ordHave(o); return { text: `${NEIGH[o.who].n} 주문: ${BREADS[o.bread].pl} ${o.n}개 중 ${have}개 모음. 부족한 걸 구워서 다시 와`, ok: false, pos, fn: () => sfx('no') }; }
   }
   const behind = px > -1.5 && px < -0.35 && pz > -5.4 && pz < -0.4;
-  if (behind && c && c.stage === 'baked') return { text: 'Dejar en el mostrador', pos: [-1.9, 1.75, pz], fn: placeBread };
+  if (behind && c && c.stage === 'baked') return { text: '진열대에 올리기', pos: [-1.9, 1.75, pz], fn: placeBread };
   if (behind && !c) {
     let best = null, bd = 0.8; for (const cu of R.slots) if (cu && cu.st === 'wait') { const d = Math.abs(cu.ch.z - pz); if (d < bd) { bd = d; best = cu; } }
-    if (!best) { let lg = null, ld = 1.1; for (const cu of R.slots) if (cu && cu.st === 'linger') { const d = Math.abs(cu.ch.z - pz); if (d < ld) { ld = d; lg = cu; } } if (lg) return { text: `Charlar un momento con ${NEIGH[lg.nb].n}`, pos: [-1.9, 1.75, lg.ch.z], fn: () => lingerChat(lg), face: -Math.PI / 2 + 0.45, cust: lg }; }
-    if (best) { const has = R.shelf[best.want]?.length, mix = has && groupsOf(best.want).length > 1; return best.wish ? { text: 'Atender: pregunta por un pan que no conoces', pos: [-1.9, 1.75, best.ch.z], fn: () => serve(best), face: -Math.PI / 2 + 0.45, cust: best } : { pick: has ? best.want : null, text: has ? `Dar ${BREADS[best.want].n.toLowerCase()}${mix ? ' · Q elegir pieza' : ' · Q regalar'}` : (S.met[best.nb] || !best.nb ? `No queda ${BREADS[best.want].n.toLowerCase()}…` : 'Saludar'), pos: [-1.9, 1.75, best.ch.z], fn: () => serve(best), face: -Math.PI / 2 + 0.45, cust: best }; }
+    if (!best) { let lg = null, ld = 1.1; for (const cu of R.slots) if (cu && cu.st === 'linger') { const d = Math.abs(cu.ch.z - pz); if (d < ld) { ld = d; lg = cu; } } if (lg) return { text: `${NEIGH[lg.nb].n}와(과) 잠깐 이야기`, pos: [-1.9, 1.75, lg.ch.z], fn: () => lingerChat(lg), face: -Math.PI / 2 + 0.45, cust: lg }; }
+    if (best) { const has = R.shelf[best.want]?.length, mix = has && groupsOf(best.want).length > 1; return best.wish ? { text: '응대: 모르는 빵을 찾는 손님', pos: [-1.9, 1.75, best.ch.z], fn: () => serve(best), face: -Math.PI / 2 + 0.45, cust: best } : { pick: has ? best.want : null, text: has ? `${BREADS[best.want].n} 건네기${mix ? ' · Q 고르기' : ' · Q 선물'}` : (S.met[best.nb] || !best.nb ? `${BREADS[best.want].n} 다 팔렸어…` : '인사하기'), pos: [-1.9, 1.75, best.ch.z], fn: () => serve(best), face: -Math.PI / 2 + 0.45, cust: best }; }
   }
-  if (behind && !c) { const bk = W.basketGroups.find((b, i) => b.shown && R.shelf[b.shown]?.length && Math.abs(W.baskets[i].z - pz) < 0.42); if (bk) return { text: `Revisar la cesta de ${BREADS[bk.shown].pl}`, pos: [-1.9, 1.75, pz], fn: () => openBasket(bk.shown) }; }
-  if (R.espino && Math.hypot(px - espino.x, pz - espino.z) < 1.8) return { text: S.metEspino && S.duckBag > 0 ? `Dar pan a los patos (${S.duckBag} en la bolsa)` : 'Hablar con Don Espino', pos: [espino.x, 2.3, espino.z], fn: espinoTalk, cust: { ch: espino } };
-  if (!c && !R.zone) for (const d of R.dirt) if (Math.hypot(px - DIRT_AT[d][0], pz - DIRT_AT[d][1]) < 0.95) return { text: 'Barrer la harina', pos: [DIRT_AT[d][0], 1.2, DIRT_AT[d][1]], fn: () => sweep(d) };
+  if (behind && !c) { const bk = W.basketGroups.find((b, i) => b.shown && R.shelf[b.shown]?.length && Math.abs(W.baskets[i].z - pz) < 0.42); if (bk) return { text: `${BREADS[bk.shown].pl} 바구니 살펴보기`, pos: [-1.9, 1.75, pz], fn: () => openBasket(bk.shown) }; }
+  if (R.espino && Math.hypot(px - espino.x, pz - espino.z) < 1.8) return { text: S.metEspino && S.duckBag > 0 ? `오리에게 빵 주기 (주머니에 ${S.duckBag}개)` : '에스피노 어르신과 이야기', pos: [espino.x, 2.3, espino.z], fn: espinoTalk, cust: { ch: espino } };
+  if (!c && !R.zone) for (const d of R.dirt) if (Math.hypot(px - DIRT_AT[d][0], pz - DIRT_AT[d][1]) < 0.95) return { text: '밀가루 쓸기', pos: [DIRT_AT[d][0], 1.2, DIRT_AT[d][1]], fn: () => sweep(d) };
   let bs = null, bd = 1.35; for (const [k, s] of Object.entries(W.st)) { if (k === 'mostrador') continue; const d = Math.hypot(px - s.x, pz - s.z); if (d < bd) { bd = d; bs = k; } }
   if (bs) {
     const s = W.st[bs], pos = [s.ox, bs === 'horno' ? 2.55 : bs === 'ferm' ? 3.05 : 1.9, s.oz + 0.4];
-    if (bs === 'lena') return c?.stage === 'wood' ? { text: 'Devolver la leña a la leñera', pos: [8.0, 2.0, -2.9], fn: returnWood } : { text: c ? 'Leñera' : `Coger leña (${S.wood})`, ok: !c && S.wood > 0, pos: [8.0, 2.0, -2.9], fn: takeWood };
-    if (bs === 'tocon') return { text: c ? 'Tocón' : 'Coger el hacha y partir leña', ok: !c, pos: [9.6, 1.6, -2.3], fn: startChop };
-    if (bs === 'mesa') return { text: c ? 'Manos ocupadas: usa el carro' : 'Amasar', ok: !c, pos, fn: openRecipes, st: s };
-    if (bs === 'despensa') return { text: 'Pedir al colmado', pos: [6.0, 2.2, -2.2], fn: openShop, st: s };
-    if (bs === 'carro') { const any = R.cart.some(x => x); return { text: c ? 'Dejar la bandeja' : any ? 'Coger la bandeja' : 'Carro de bandejas', ok: !!c || any, pos: [5.9, 2.3, -0.45], fn: useCart, st: s }; }
-    if (bs === 'ferm') { const rdy = R.ferm.some(x => x && x.t >= x.need); return { text: c?.stage === 'dough' ? 'Poner a fermentar' : rdy && !c ? 'Sacar la masa' : 'Fermentadora', ok: (c?.stage === 'dough') || (rdy && !c), pos, fn: useFerm, st: s }; }
-    if (bs === 'horno') { const any = R.oven.some(x => x); if (c?.stage === 'wood') return { text: R.fire > 0.92 ? 'Dejar el tronco al pie del horno' : 'Echar leña', pos, fn: useOven, st: s }; return { text: c?.stage === 'proofed' ? 'Meter al horno' : any && !c ? 'Sacar del horno' : 'Horno', ok: (c?.stage === 'proofed') || (any && !c), pos, fn: useOven, st: s }; }
+    if (bs === 'lena') return c?.stage === 'wood' ? { text: '장작 더미에 되놓기', pos: [8.0, 2.0, -2.9], fn: returnWood } : { text: c ? '장작 더미' : `장작 가져가기 (${S.wood})`, ok: !c && S.wood > 0, pos: [8.0, 2.0, -2.9], fn: takeWood };
+    if (bs === 'tocon') return { text: c ? '그루터기' : '도끼 들고 장작 패기', ok: !c, pos: [9.6, 1.6, -2.3], fn: startChop };
+    if (bs === 'mesa') return { text: c ? '손에 든 게 있어: 운반차 써' : '반죽하기', ok: !c, pos, fn: openRecipes, st: s };
+    if (bs === 'despensa') return { text: '잡화점에 주문', pos: [6.0, 2.2, -2.2], fn: openShop, st: s };
+    if (bs === 'carro') { const any = R.cart.some(x => x); return { text: c ? '철판 내려놓기' : any ? '철판 집기' : '철판 운반차', ok: !!c || any, pos: [5.9, 2.3, -0.45], fn: useCart, st: s }; }
+    if (bs === 'ferm') { const rdy = R.ferm.some(x => x && x.t >= x.need); return { text: c?.stage === 'dough' ? '발효시키기' : rdy && !c ? '반죽 꺼내기' : '발효기', ok: (c?.stage === 'dough') || (rdy && !c), pos, fn: useFerm, st: s }; }
+    if (bs === 'horno') { const any = R.oven.some(x => x); if (c?.stage === 'wood') return { text: R.fire > 0.92 ? '화덕 앞에 통나무 두기' : '장작 넣기', pos, fn: useOven, st: s }; return { text: c?.stage === 'proofed' ? '화덕에 넣기' : any && !c ? '화덕에서 꺼내기' : '화덕', ok: (c?.stage === 'proofed') || (any && !c), pos, fn: useOven, st: s }; }
   }
-  for (const st of R.stroll) if (!st.home && Math.hypot(px - st.ch.x, pz - st.ch.z) < 1.7) { const cg = canGift(st.nb), bd = R.bday === st.nb ? ' 🎂' : ''; if (!R.chatted[st.nb]) return { text: `Charlar con ${NEIGH[st.nb].n}${bd}${cg ? ' · Q regalar' : ''}`, pos: [st.ch.x, 2.3, st.ch.z], fn: () => chat(st), cust: st, gift: cg ? st : null }; if (cg) return { text: `Hacerle un regalo a ${NEIGH[st.nb].n}${bd}`, pos: [st.ch.x, 2.3, st.ch.z], fn: () => openGift(st), cust: st, gift: st }; }
-  if (Math.hypot(px - PERCHA_AT[0], pz - PERCHA_AT[1] - 0.6) < 1.9) return { text: c ? 'La Percha: deja antes la bandeja' : 'Mirar en La Percha: ropa, peinados y gorros', ok: !c, pos: [PERCHA_AT[0], 2.9, PERCHA_AT[1]], fn: () => c ? sfx('no') : openWardrobe(false, true) };
-  if (R.pipa && Math.hypot(px - pipa.x, pz - pipa.z) < 1.9) return { text: 'Comprar a Pipa, precio de amiga', pos: [pipa.x, 2.2, pipa.z], fn: () => openShop(0.85) };
-  for (const f of R.finds) if (Math.hypot(px - f.x, pz - f.z) < 1.2) return { text: 'Mirar qué brilla', pos: [f.x, 1.1, f.z], fn: () => find(f) };
-  if (R.mail && Math.hypot(px - 7.9, pz - 1.5) < 1.6) return { text: 'Abrir el buzón', pos: [7.9, 1.9, 1.5], fn: openMail };
-  if (Math.hypot(px - W.homeSpot[0], pz - W.homeSpot[1]) < 1.7) return { text: c ? 'Tu casa. Deja antes la bandeja' : 'Entrar en casa', ok: !c, pos: [12.6, 2.2, -5.3], fn: () => c ? sfx('no') : goHome(true) };
-  for (const id of NEIGH_ORDER) { const h = W.homes[id]; if (h && !h.edge && S.met[id] && Math.hypot(px - h.out[0], pz - h.out[1]) < 1.5 && !R.stroll.some(s2 => s2.nb === id && Math.hypot(s2.ch.x - h.out[0], s2.ch.z - h.out[1]) < 2)) return { text: `Llamar a casa de ${NEIGH[id].n}`, pos: [h.door[0], 2.2, h.door[1]], fn: () => knock(id) }; }
-  if (Math.hypot(px - W.travel.rio[0], pz - W.travel.rio[1]) < 1.6) return { text: c ? 'Al río, con las manos libres' : 'Bajar al río', ok: !c, pos: [W.travel.rio[0], 1.9, W.travel.rio[1]], fn: () => c ? sfx('no') : travel('rio') };
-  for (const [zn, who, name] of [['fonda', 'charca', 'la fonda de Charca'], ['molino', 'tejo', 'el molino de Tejo']]) if (Math.hypot(px - W.travel[zn][0], pz - W.travel[zn][1]) < 1.7) { const okc = zn === 'fonda' || !c; return S.met[who] ? { text: okc ? `Ir a ${name}` : 'Al molino, con las manos libres', ok: okc, pos: [W.travel[zn][0], 1.9, W.travel[zn][1]], fn: () => okc ? travel(zn) : sfx('no') } : { text: `Por ahí se va a ${name.split(' de ')[0]}. Aún no conoces a ${NEIGH[who].n}`, ok: false, pos: [W.travel[zn][0], 1.9, W.travel[zn][1]], fn: () => sfx('no') }; }
-  if (Math.hypot(px + 8.2, pz - 1.5) < 1.5) return { text: R.brb ? 'Quitar el «Vuelvo enseguida»' : 'Colgar el «Vuelvo enseguida»', pos: [-7.6, 2.6, 1.5], fn: toggleBrb };
-  if (cat.g.visible && Math.hypot(px - cat.x, pz - cat.z) < 1.5 && !c) return { text: 'Acariciar al gato', pos: [cat.x, 1.4, cat.z], fn: () => { cat.purr = 4; pan.act('give'); sfx('heart'); ui.float('♥', cat.x, 1.3, cat.z, 'heart'); if (!R.petted) { R.petted = true; addRep(1); cnt('pets'); checkLogros(); } } };
-  if (Math.hypot(px - W.pondPos[0], pz - W.pondPos[1]) < 3.6 && !c) return { text: 'Saludar a los patos', pos: [W.pondPos[0], 1.2, W.pondPos[1]], fn: () => { pan.act('wave'); pan.yawTo = Math.atan2(W.pondPos[0] - px, W.pondPos[1] - pz); sfx('quack'); for (const d of W.ducks) d.a += 0.5; } };
-  if (S.up.fuente && Math.hypot(px - W.fountainPos[0], pz - W.fountainPos[1]) < 2.6) return { text: 'Echar una miga a la fuente', pos: [W.fountainPos[0], 2.3, W.fountainPos[1]], fn: () => { pan.act('give'); sfx('pop'); burst('crumb', W.fountainPos[0], 1.2, W.fountainPos[1], 5); burst('spark', W.fountainPos[0], 1.5, W.fountainPos[1], 8); if (!R.wished) { R.wished = true; addRep(1); ui.toast('Dicen que da suerte.'); } } };
+  for (const st of R.stroll) if (!st.home && Math.hypot(px - st.ch.x, pz - st.ch.z) < 1.7) { const cg = canGift(st.nb), bd = R.bday === st.nb ? ' 🎂' : ''; if (!R.chatted[st.nb]) return { text: `${NEIGH[st.nb].n}와(과) 이야기${bd}${cg ? ' · Q 선물' : ''}`, pos: [st.ch.x, 2.3, st.ch.z], fn: () => chat(st), cust: st, gift: cg ? st : null }; if (cg) return { text: `${NEIGH[st.nb].n}에게 선물하기${bd}`, pos: [st.ch.x, 2.3, st.ch.z], fn: () => openGift(st), cust: st, gift: st }; }
+  if (Math.hypot(px - PERCHA_AT[0], pz - PERCHA_AT[1] - 0.6) < 1.9) return { text: c ? '라 페르차: 철판부터 내려놔' : '라 페르차 구경: 옷·머리·모자', ok: !c, pos: [PERCHA_AT[0], 2.9, PERCHA_AT[1]], fn: () => c ? sfx('no') : openWardrobe(false, true) };
+  if (R.pipa && Math.hypot(px - pipa.x, pz - pipa.z) < 1.9) return { text: '피파에게 사기, 친구 가격', pos: [pipa.x, 2.2, pipa.z], fn: () => openShop(0.85) };
+  for (const f of R.finds) if (Math.hypot(px - f.x, pz - f.z) < 1.2) return { text: '반짝이는 것 살펴보기', pos: [f.x, 1.1, f.z], fn: () => find(f) };
+  if (R.mail && Math.hypot(px - 7.9, pz - 1.5) < 1.6) return { text: '우체통 열기', pos: [7.9, 1.9, 1.5], fn: openMail };
+  if (Math.hypot(px - W.homeSpot[0], pz - W.homeSpot[1]) < 1.7) return { text: c ? '네 집. 철판부터 내려놔' : '집에 들어가기', ok: !c, pos: [12.6, 2.2, -5.3], fn: () => c ? sfx('no') : goHome(true) };
+  for (const id of NEIGH_ORDER) { const h = W.homes[id]; if (h && !h.edge && S.met[id] && Math.hypot(px - h.out[0], pz - h.out[1]) < 1.5 && !R.stroll.some(s2 => s2.nb === id && Math.hypot(s2.ch.x - h.out[0], s2.ch.z - h.out[1]) < 2)) return { text: `${NEIGH[id].n} 댁 문 두드리기`, pos: [h.door[0], 2.2, h.door[1]], fn: () => knock(id) }; }
+  if (Math.hypot(px - W.travel.rio[0], pz - W.travel.rio[1]) < 1.6) return { text: c ? '강으로, 빈손으로 가야 해' : '강으로 내려가기', ok: !c, pos: [W.travel.rio[0], 1.9, W.travel.rio[1]], fn: () => c ? sfx('no') : travel('rio') };
+  for (const [zn, who, name] of [['fonda', 'charca', '차르카의 주막'], ['molino', 'tejo', '테호의 방앗간']]) if (Math.hypot(px - W.travel[zn][0], pz - W.travel[zn][1]) < 1.7) { const okc = zn === 'fonda' || !c; return S.met[who] ? { text: okc ? `${name} 가기` : '방앗간엔 빈손으로 가야 해', ok: okc, pos: [W.travel[zn][0], 1.9, W.travel[zn][1]], fn: () => okc ? travel(zn) : sfx('no') } : { text: `저리로 가면 ${name}이(가) 나와. 아직 ${NEIGH[who].n}을(를) 모르잖아`, ok: false, pos: [W.travel[zn][0], 1.9, W.travel[zn][1]], fn: () => sfx('no') }; }
+  if (Math.hypot(px + 8.2, pz - 1.5) < 1.5) return { text: R.brb ? '"금방 돌아와요" 거둬들이기' : '"금방 돌아와요" 걸어 두기', pos: [-7.6, 2.6, 1.5], fn: toggleBrb };
+  if (cat.g.visible && Math.hypot(px - cat.x, pz - cat.z) < 1.5 && !c) return { text: '고양이 쓰다듬기', pos: [cat.x, 1.4, cat.z], fn: () => { cat.purr = 4; pan.act('give'); sfx('heart'); ui.float('♥', cat.x, 1.3, cat.z, 'heart'); if (!R.petted) { R.petted = true; addRep(1); cnt('pets'); checkLogros(); } } };
+  if (Math.hypot(px - W.pondPos[0], pz - W.pondPos[1]) < 3.6 && !c) return { text: '오리에게 인사', pos: [W.pondPos[0], 1.2, W.pondPos[1]], fn: () => { pan.act('wave'); pan.yawTo = Math.atan2(W.pondPos[0] - px, W.pondPos[1] - pz); sfx('quack'); for (const d of W.ducks) d.a += 0.5; } };
+  if (S.up.fuente && Math.hypot(px - W.fountainPos[0], pz - W.fountainPos[1]) < 2.6) return { text: '분수에 빵 부스러기 던지기', pos: [W.fountainPos[0], 2.3, W.fountainPos[1]], fn: () => { pan.act('give'); sfx('pop'); burst('crumb', W.fountainPos[0], 1.2, W.fountainPos[1], 5); burst('spark', W.fountainPos[0], 1.5, W.fountainPos[1], 8); if (!R.wished) { R.wished = true; addRep(1); ui.toast('행운을 준대.'); } } };
   return null;
 }
 /** Piezas que valen para un encargo: las del mostrador y la bandeja recién horneada que lleve Pan en las manos. */
@@ -887,20 +887,20 @@ const ordPay = (o) => o.late ? Math.round(o.pay * 0.5) : o.pay;
 const hhmm = (h) => Math.floor(h) + ':' + (h % 1 ? '30' : '00');
 function drawOrders() {
   const key = R.orders.map(o => o.done ? 'd' : o.out ? 'o' : (o.late ? 'l' : '') + Math.min(o.n, ordHave(o))).join(); R.ordKey = key;
-  $('#orders').innerHTML = R.orders.map(o => { const have = o.out ? o.n : Math.min(o.n, ordHave(o)), rdy = !o.done && have >= o.n; return `<div class="ord ${o.done ? 'ok' : rdy ? 'rdy' : o.late ? 'late' : ''}"><span class="pic">${face(o.who, o.done ? 'happy' : 'idle')}</span><div class="oc"><div class="l1">${o.n}×${img(o.bread)}<span class="pg">${o.done ? '✓' : have + '/' + o.n}</span><b>${ordPay(o)}</b><span class="coin sm"></span></div><small>${o.done ? 'entregado' : o.out ? 'Llévaselo a casa: sigue la flecha' : rdy ? '¡Listo! Prepáralo en la pizarra de la entrada' : o.late ? 'se pasó la hora: media paga' : `para ${NEIGH[o.who].n}, antes de las ${hhmm(o.by)}`}</small></div></div>`; }).join('');
+  $('#orders').innerHTML = R.orders.map(o => { const have = o.out ? o.n : Math.min(o.n, ordHave(o)), rdy = !o.done && have >= o.n; return `<div class="ord ${o.done ? 'ok' : rdy ? 'rdy' : o.late ? 'late' : ''}"><span class="pic">${face(o.who, o.done ? 'happy' : 'idle')}</span><div class="oc"><div class="l1">${o.n}×${img(o.bread)}<span class="pg">${o.done ? '✓' : have + '/' + o.n}</span><b>${ordPay(o)}</b><span class="coin sm"></span></div><small>${o.done ? '배달 완료' : o.out ? '집으로 배달: 화살표를 따라가' : rdy ? '준비 완료! 입구 칠판에서 포장해' : o.late ? '시간 지남: 반액' : `${NEIGH[o.who].n}, ${hhmm(o.by)}까지`}</small></div></div>`; }).join('');
 }
 /** Vigila los encargos: redibuja al cambiar lo horneado y avisa cuando uno ya se puede entregar. */
 function watchOrders() {
   if (!R.orders.length) return; const key = R.orders.map(o => o.done ? 'd' : o.out ? 'o' : (o.late ? 'l' : '') + Math.min(o.n, ordHave(o))).join(); if (key === R.ordKey) return; drawOrders();
-  for (const o of R.orders) { if (o.out) continue; const rdy = !o.done && ordHave(o) >= o.n; if (rdy && !o.told) { o.told = true; sfx('ding'); ui.toast(`${face(o.who, 'happy')} Ya tienes el encargo de ${NEIGH[o.who].n}: prepáralo en la pizarra de la entrada`, 'gold'); } else if (!rdy) o.told = false; }
+  for (const o of R.orders) { if (o.out) continue; const rdy = !o.done && ordHave(o) >= o.n; if (rdy && !o.told) { o.told = true; sfx('ding'); ui.toast(`${face(o.who, 'happy')} ${NEIGH[o.who].n} 주문이 다 모였어: 입구 칠판에서 포장해`, 'gold'); } else if (!rdy) o.told = false; }
 }
 /** La primera vez que hay un encargo, quien lo pide explica cómo va; después basta un aviso. */
 function orderIntro(o, tries = 0) {
   if (!R || R.ended || !R.orders.includes(o)) return; const N = NEIGH[o.who];
-  if (S.ordTip) return ui.toast(`${face(o.who)} Hay encargos en la pizarra de la entrada`, 'good');
+  if (S.ordTip) return ui.toast(`${face(o.who)} 입구 칠판에 주문이 있어`, 'good');
   if (mode !== 'play' || ui.modalOpen || ui.dialogOpen || R.zone || R.chopping || R.fishing) { if (tries < 40) setTimeout(() => orderIntro(o, tries + 1), 1500); return; }
   S.ordTip = 1; sfx('page');
-  ui.dialog(N.n, [`¡Pan! Te he dejado un encargo apuntado: ${o.n} ${BREADS[o.bread].pl} para hoy, antes de las ${hhmm(o.by)}.`, `Hornéalos como siempre. Cuando los tengas, en el mostrador o recién sacados en la bandeja, pásate por la pizarra de la entrada y prepara el pedido.`, `Luego me lo acercas a casa: una flecha te marca la puerta, y el cartel de «Vuelvo enseguida» se cuelga solo mientras estás fuera.`, `Lo llevas apuntado arriba a la izquierda, con lo que te falta. ¡Se paga mejor que en el mostrador, y a domicilio hay propina!`], { face: XI.face[o.who], onChar: (k) => { if (k % 2) blip(N.pitch); }, onDone: () => save() });
+  ui.dialog(N.n, [`팬! 주문 하나 적어 뒀어: 오늘 ${hhmm(o.by)}까지 ${BREADS[o.bread].pl} ${o.n}개.`, `늘 하던 대로 구워. 진열대에 있든 방금 구운 철판이든, 다 모이면 입구 칠판에서 포장해.`, `그다음 우리 집까지 가져다줘: 화살표가 문을 가리키고, 나가 있는 동안 "금방 돌아와요" 팻말은 저절로 걸려.`, `왼쪽 위에 부족한 개수가 표시돼. 진열대보다 더 쳐주고, 배달하면 팁도 있어!`], { face: XI.face[o.who], onChar: (k) => { if (k % 2) blip(N.pitch); }, onDone: () => save() });
 }
 function setBrb(on, quiet) { if (R.brb === on) return; R.brb = on; W.brb.visible = on; $('#brb').classList.toggle('hide', !on); if (!quiet) sfx(on ? 'place' : 'bell'); }
 /** En la pizarra se prepara el pedido: sale del mostrador (o de la bandeja) y Pan se lo lleva a casa de quien lo encargó. */
@@ -911,22 +911,22 @@ function takeOrder(o) {
   const h = W.homes[o.who]; if (!h || h.edge) { setCarry(null); return finishOrder(o, false); }
   o.out = true; setCarry({ id: o.bread, n: o.n, stage: 'order', q: 3, o: R.orders.indexOf(o) }); drawOrders();
   if (!R.brb) { setBrb(true, true); R.autoBrb = true; }
-  ui.toast(`${face(o.who)} Pedido listo. Llévaselo a casa a ${NEIGH[o.who].n}: sigue la flecha${R.autoBrb ? '. El cartel queda colgado' : ''}`, 'good'); save();
+  ui.toast(`${face(o.who)} 주문 준비 끝. ${NEIGH[o.who].n} 댁으로 배달해: 화살표를 따라가${R.autoBrb ? '. 팻말은 걸어 뒀어' : ''}`, 'good'); save();
 }
-const GRACIAS = ['¡A domicilio y todo! Así da gusto. Toma, y quédate con la vuelta.', 'Huele que alimenta. Justo a tiempo: ya tenía la mesa puesta.', '¡Mi pedido! Pasa, pasa… ah, que tienes el horno encendido. Otro día.', 'Calentito todavía. Tu abuela también me lo traía a casa, ¿sabes?'];
+const GRACIAS = ['배달까지 해 주다니! 기분 좋네. 자, 거스름돈은 가져.', '냄새가 아주 좋아. 때맞춰 왔네: 식탁 차려 뒀어.', '내 주문! 들어와, 들어와… 아, 화덕에 빵 굽고 있지. 다음에.', '아직 따끈하네. 네 할머니도 이렇게 갖다 주셨지, 알아?'];
 function deliverHome(o) {
   const id = o.who, rt = R.routine.find(x => x.nb === id), away = !rt || rt.state === 'out' || R.stroll.some(s2 => s2.nb === id) || R.cust.some(c => c.nb === id);
   setCarry(null); sfx('knock'); pan.act('give');
-  if (away) { ui.toast(`Nadie abre en casa de ${NEIGH[id].n}: le dejas el pedido colgado de la puerta`); return finishOrder(o, false, true); }
+  if (away) { ui.toast(`${NEIGH[id].n} 댁에서 아무도 안 열어: 문에 걸어 두고 와`); return finishOrder(o, false, true); }
   const wasBack = rt.state === 'back', st = outStroll(rt, false), h = W.homes[id]; st.ch.yawTo = st.ch.yaw = Math.atan2(pan.x - st.ch.x, pan.z - st.ch.z); st.t = 6; pan.yawTo = Math.atan2(st.ch.x - pan.x, st.ch.z - pan.z);
-  talk(st, [o.late ? 'Más vale tarde que nunca. Gracias por acercarte hasta aquí.' : pick(GRACIAS)], () => { st.ch.act('joy'); finishOrder(o, true, true); if (wasBack) { st.home = true; st.to = [h.out[0], h.out[1]]; } });
+  talk(st, [o.late ? '늦어도 안 오는 것보다 낫지. 여기까지 와 줘서 고마워.' : pick(GRACIAS)], () => { st.ch.act('joy'); finishOrder(o, true, true); if (wasBack) { st.home = true; st.to = [h.out[0], h.out[1]]; } });
 }
 /** Cobra el encargo. En mano hay propina y más cariño; dejado en la pizarra o en la puerta, lo justo. */
 function finishOrder(o, inHand, atHome) {
   if (R.carry?.stage === 'order') setCarry(null); const h = W.homes[o.who], at = atHome && h ? [h.out[0], h.out[1]] : [W.boardPos[0], W.boardPos[1]];
   const tip = inHand && !o.late ? Math.max(2, Math.round(o.pay * 0.15)) : 0, pay = ordPay(o) + tip; o.done = true; o.out = false; S.money += pay; R.today.orders = (R.today.orders || 0) + pay; ui.setMoney(S.money, true); if (!o.late) gainPts(o.who, inHand ? 3 : 2); addRep(o.late ? 2 : o.n + 2 + (inHand ? 2 : 0)); cnt('orders'); if (inHand) cnt('repartos');
-  sfx('stamp'); setTimeout(() => sfx('coin'), 160); pan.act('joy'); pan.say('happy', 2); burst('confetti', at[0], 1.6, at[1], 40); ui.float(`+${pay}${tip ? ` <small>propina ${tip}</small>` : ''}`, at[0], 2.2, at[1]);
-  ui.toast(`${face(o.who, 'happy')} Encargo de ${NEIGH[o.who].n} entregado${inHand ? ' en mano' : ''}.${o.late ? '' : inHand ? ' +3 ♥' : ' +2 ♥'}`, 'gold'); drawOrders(); save();
+  sfx('stamp'); setTimeout(() => sfx('coin'), 160); pan.act('joy'); pan.say('happy', 2); burst('confetti', at[0], 1.6, at[1], 40); ui.float(`+${pay}${tip ? ` <small>팁 ${tip}</small>` : ''}`, at[0], 2.2, at[1]);
+  ui.toast(`${face(o.who, 'happy')} ${NEIGH[o.who].n} 주문 배달 완료${inHand ? ' (직접 전달)' : ''}.${o.late ? '' : inHand ? ' +3 ♥' : ' +2 ♥'}`, 'gold'); drawOrders(); save();
 }
 
 // ---------- ratos libres: barrer, la oferta del día, charlas y recados ----------
@@ -938,43 +938,43 @@ function refreshDirt() {
 }
 function addDirt() { const free = DIRT_AT.map((_, i) => i).filter(i => !R.dirt.includes(i)); if (!free.length || S.day < 2) return; const i = pick(free); R.dirt.push(i); R.clean = false; refreshDirt(); burst('flour', DIRT_AT[i][0], 0.4, DIRT_AT[i][1], 8); }
 function sweep(i) {
-  R.dirt.splice(R.dirt.indexOf(i), 1); refreshDirt(); const [x, z] = DIRT_AT[i]; pan.yawTo = Math.atan2(x - pan.x, z - pan.z); pan.act('give'); setTimeout(() => pan.act('give'), 260); sfx('sweep'); burst('flour', x, 0.3, z, 16); burst('dust', x, 0.2, z, 6); addRep(1); cnt('sweeps'); ui.float('♥ limpio', x, 1.2, z, 'heart');
-  if (!R.dirt.length && !R.clean) { R.clean = true; setTimeout(() => { sfx('good'); ui.toast('El obrador, como una patena: a la gente se le va la mano con las propinas', 'good'); }, 600); } save();
+  R.dirt.splice(R.dirt.indexOf(i), 1); refreshDirt(); const [x, z] = DIRT_AT[i]; pan.yawTo = Math.atan2(x - pan.x, z - pan.z); pan.act('give'); setTimeout(() => pan.act('give'), 260); sfx('sweep'); burst('flour', x, 0.3, z, 16); burst('dust', x, 0.2, z, 6); addRep(1); cnt('sweeps'); ui.float('♥ 깨끗', x, 1.2, z, 'heart');
+  if (!R.dirt.length && !R.clean) { R.clean = true; setTimeout(() => { sfx('good'); ui.toast('공방이 반짝반짝: 손님들 팁이 후해져', 'good'); }, 600); } save();
 }
-function drawOferta() { let e = $('#oferta'); if (!e) { e = document.createElement('div'); e.id = 'oferta'; $('#chalks').insertBefore(e, $('#orders')); } e.innerHTML = R?.oferta ? `Oferta ${img(R.oferta)}<b>${BREADS[R.oferta].n}</b>` : ''; }
+function drawOferta() { let e = $('#oferta'); if (!e) { e = document.createElement('div'); e.id = 'oferta'; $('#chalks').insertBefore(e, $('#orders')); } e.innerHTML = R?.oferta ? `세일 ${img(R.oferta)}<b>${BREADS[R.oferta].n}</b>` : ''; }
 function openOferta() {
   const ids = S.recipes.filter(x => x !== 'rosca' || S.fiesta);
-  const sh = ui.modal(`<div class="head"><h2>La oferta del día</h2><div>Lo que escribas en la pizarra se pide más del doble, un pelín más barato, y da cariño. Vienen dos clientes de más. Una vez al día.</div></div><div class="rcards scroll">${ids.map(id => `<button class="rcard" data-id="${id}">${R.antojo === id ? '<span class="hot">hoy se lleva</span>' : ''}<div class="nm">${BREADS[id].n}</div><img class="b" src="${ICON[id]}" alt=""><div class="out">${R.shelf[id]?.length || 0} en el mostrador · ${Math.round(priceOf(id) * 0.9)} ${coin}</div></button>`).join('')}</div><div class="hint-keys"><span><kbd>A</kbd><kbd>D</kbd> elegir</span><span><kbd>E</kbd> escribirla</span><span><kbd>Esc</kbd> ahora no</span></div>`, 'board');
+  const sh = ui.modal(`<div class="head"><h2>오늘의 세일</h2><div>칠판에 적은 빵은 두 배 이상 잘 팔려. 아주 조금 싸지고 애정도 올라. 손님 두 명이 더 와. 하루 한 번.</div></div><div class="rcards scroll">${ids.map(id => `<button class="rcard" data-id="${id}">${R.antojo === id ? '<span class="hot">오늘의 인기</span>' : ''}<div class="nm">${BREADS[id].n}</div><img class="b" src="${ICON[id]}" alt=""><div class="out">진열대에 ${R.shelf[id]?.length || 0}개 · ${Math.round(priceOf(id) * 0.9)} ${coin}</div></button>`).join('')}</div><div class="hint-keys"><span><kbd>A</kbd><kbd>D</kbd> 고르기</span><span><kbd>E</kbd> 적기</span><span><kbd>Esc</kbd> 다음에</span></div>`, 'board');
   const picks = [...sh.querySelectorAll('.rcard')]; let sel = Math.max(0, ids.indexOf(R.antojo)); const mark = () => picks.forEach((p, i) => p.classList.toggle('sel', i === sel)); mark();
-  const go = (p) => { R.oferta = p.dataset.id; ui.closeModal(); drawOferta(); sfx('stamp'); pan.act('give'); burst('flour', W.boardPos[0], 1.4, W.boardPos[1], 10); for (let i = 0; i < 2; i++) R.spawns.push({ t: Math.min(T_LAST - 12, R.time + 25 + Math.random() * 150), seed: S.day * 100 + 80 + i }); R.spawns.sort((a, b) => a.t - b.t); ui.toast(`${img(R.oferta)}Oferta del día: ${BREADS[R.oferta].n.toLowerCase()}. Que no falte en el mostrador`, 'good'); cnt('ofertas'); save(); };
+  const go = (p) => { R.oferta = p.dataset.id; ui.closeModal(); drawOferta(); sfx('stamp'); pan.act('give'); burst('flour', W.boardPos[0], 1.4, W.boardPos[1], 10); for (let i = 0; i < 2; i++) R.spawns.push({ t: Math.min(T_LAST - 12, R.time + 25 + Math.random() * 150), seed: S.day * 100 + 80 + i }); R.spawns.sort((a, b) => a.t - b.t); ui.toast(`${img(R.oferta)}오늘의 세일: ${BREADS[R.oferta].n}. 진열대에 떨어뜨리지 마`, 'good'); cnt('ofertas'); save(); };
   picks.forEach((p, i) => { p.onclick = () => go(p); p.onmouseenter = () => { if (sel !== i) { sel = i; mark(); sfx('tick'); } }; });
   ui.onKey = (k) => { if (k === 'arrowright' || k === 'd') sel = (sel + 1) % picks.length; else if (k === 'arrowleft' || k === 'a') sel = (sel + picks.length - 1) % picks.length; else if (k === 'e' || k === 'enter' || k === ' ') return go(picks[sel]); else return; sfx('tick'); mark(); picks[sel].scrollIntoView({ block: 'nearest' }); }; sfx('page');
 }
-const RECADOS = ['que le guardo sitio en la partida de dominó', 'que ya tengo sus tomates', 'que el jueves hay ensayo de la charanga', 'que le debo una y no se me olvida', 'que se dejó el paraguas en mi casa'];
+const RECADOS = ['도미노 판에 자리 남겨 둔다고', '토마토 받아 뒀다고', '목요일에 악대 연습 있다고', '신세 한 번 진 거 안 잊었다고', '우산 우리 집에 두고 갔다고'];
 /** Un vecino que se queda en el mostrador tras comprar: cuenta algo, da una pista de algo que brilla o pide un recado. */
 function lingerChat(c) {
   const N = NEIGH[c.nb]; ui.unanchor(c.bub); c.bub = null; c.t = 0; R.chatted[c.nb] = true; let after = null, lines;
   const others = NEIGH_ORDER.filter(id => id !== c.nb && S.met[id]), free = W.findMesh.findIndex(m => !m.visible), x = Math.random();
-  if (x < 0.34 && !R.recado && others.length) { const to = pick(others), what = pick(RECADOS); lines = [`¿Me haces un favor, Pan? Si ves a ${NEIGH[to].n}, dile ${what}.`, 'Cuando te pille de paso, sin prisa. ¡Te debo una!']; after = () => { R.recado = { from: c.nb, to, what }; ui.toast(`${face(to)} Recado para ${NEIGH[to].n}: díselo cuando le veas, en el mostrador, de paseo o en su casa`, 'good'); }; }
-  else if (x < 0.68 && free >= 0) { const used = R.finds.map(f => f.x + ',' + f.z), sp = pick(W.findSpots.filter(p => !used.includes(p[0] + ',' + p[1]))); lines = [pick(['Viniendo para acá he visto brillar algo en el suelo. Yo no me agacho, que luego no me levanto.', 'Por cierto: algo relucía ahí fuera, entre la hierba. Igual es tuyo.', 'Se le ha debido de caer algo a alguien por la plaza. Brillaba. Ve a mirar cuando puedas.'])]; after = () => { if (!sp) return; W.findMesh[free].visible = true; W.findMesh[free].position.set(sp[0], 0.35, sp[1]); R.finds.push({ x: sp[0], z: sp[1], i: free }); ui.toast('Algo brilla por el pueblo: ve a mirar cuando tengas un rato', 'good'); }; }
+  if (x < 0.34 && !R.recado && others.length) { const to = pick(others), what = pick(RECADOS); lines = [`팬, 부탁 하나만. ${NEIGH[to].n} 보거든 ${what} 전해줘.`, '지나는 길에 편할 때. 빚졌어!']; after = () => { R.recado = { from: c.nb, to, what }; ui.toast(`${face(to)} ${NEIGH[to].n}에게 심부름: 진열대든 산책 중이든 집이든 만나면 전해`, 'good'); }; }
+  else if (x < 0.68 && free >= 0) { const used = R.finds.map(f => f.x + ',' + f.z), sp = pick(W.findSpots.filter(p => !used.includes(p[0] + ',' + p[1]))); lines = [pick(['오는 길에 바닥에 반짝이는 걸 봤어. 허리가 아파서 못 줍겠더라고.', '참, 밖에 풀숲에서 뭔가 번쩍이더라. 네 건지도 몰라.', '누가 광장에 뭘 흘렸나 봐. 반짝이던데. 시간 나면 가 봐.'])]; after = () => { if (!sp) return; W.findMesh[free].visible = true; W.findMesh[free].position.set(sp[0], 0.35, sp[1]); R.finds.push({ x: sp[0], z: sp[1], i: free }); ui.toast('마을 어딘가에 반짝이는 게 있어: 한가할 때 가 봐', 'good'); }; }
   else lines = [pick(N.charla)];
   talk(c, lines, () => { gainPts(c.nb, 1); sfx('heart'); ui.float('♥', c.ch.x, 2.4, c.ch.z, 'heart'); c.ch.act('joy'); cnt('charlas'); after?.(); c.st = 'served'; c.t = 0.6; save(); });
 }
 function recadoDone(nb, who) {
   const r = R.recado; if (!r || r.to !== nb || ui.dialogOpen && false) return; R.recado = null; gainPts(r.to, 2); gainPts(r.from, 2); S.money += 6; ui.setMoney(S.money, true); cnt('recados'); sfx('heart'); sfx('coin');
   if (who?.ch) { emote(who.pos || [who.ch.x, 2.1, who.ch.z], '!'); who.ch.act('joy'); }
-  ui.toast(`${face(nb, 'happy')} Recado dado: «${NEIGH[r.from].n} dice ${r.what}». +2 ♥ con cada uno y 6 de propina`, 'gold'); save();
+  ui.toast(`${face(nb, 'happy')} 심부름 완료: \"${NEIGH[r.from].n}이(가) ${r.what}래\". 둘 다 +2 ♥, 팁 6`, 'gold'); save();
 }
 /** Lo que hay por hacer ahora mismo cuando el mostrador está tranquilo. */
 function freeTime() {
   if (S.tut < 7 || !R.open || R.carry || R.zone || R.time > 18.6 * 60 || R.slots.some(c => c && (c.st === 'wait' || c.st === 'toSlot')) || R.oven.some(b => b && b.t > BAKE.gold0 - 3) || R.ferm.some(b => b && b.t >= b.need)) { R.freeOn = false; return null; }
   if (R.idleT > 3.5) R.freeOn = true; if (!R.freeOn) return null;
-  const out = [], inn = []; const lg = R.slots.find(c => c && c.st === 'linger'); if (lg) inn.push(`${NEIGH[lg.nb].n} quiere charlar en el mostrador`);
-  if (R.dirt.length) inn.push('barre la harina del suelo'); if (!R.oferta) inn.push('escribe la oferta del día en la pizarra');
-  if (R.recado) out.push(`dale el recado a ${NEIGH[R.recado.to].n}`); if (R.mail) out.push('hay carta en el buzón'); const st = R.stroll.find(x => !R.chatted[x.nb] && !x.home); if (st) out.push(`${NEIGH[st.nb].n} pasea por la plaza`);
-  if (R.finds.length) out.push('algo brilla por el pueblo'); if (R.pipa) out.push('Pipa vende barato en la plaza'); if (S.day >= 2 && R.time > 10 * 60) out.push('en el río pican');
+  const out = [], inn = []; const lg = R.slots.find(c => c && c.st === 'linger'); if (lg) inn.push(`${NEIGH[lg.nb].n}이(가) 진열대에서 이야기하고 싶어해`);
+  if (R.dirt.length) inn.push('바닥 밀가루 쓸기'); if (!R.oferta) inn.push('칠판에 오늘의 세일 적기');
+  if (R.recado) out.push(`${NEIGH[R.recado.to].n}에게 심부름 전하기`); if (R.mail) out.push('우체통에 편지 있음'); const st = R.stroll.find(x => !R.chatted[x.nb] && !x.home); if (st) out.push(`${NEIGH[st.nb].n}이(가) 광장을 산책 중`);
+  if (R.finds.length) out.push('마을에 반짝이는 것 있음'); if (R.pipa) out.push('피파가 광장에서 싸게 팔아'); if (S.day >= 2 && R.time > 10 * 60) out.push('강에서 고기가 물어');
   const all = [...inn, ...out].slice(0, 2); if (!all.length) return null; const needOut = all.some(x => out.includes(x)) && !R.brb && !miga;
-  return 'Rato libre: ' + all.join(' · ') + (needOut ? ' (B cuelga el cartel)' : '');
+  return '한가한 시간: ' + all.join(' · ') + (needOut ? ' (B로 팻말 걸기)' : '');
 }
 
 // ---------- greñado ----------
@@ -983,8 +983,8 @@ let TEST_NOSCORE = TEST && !Q.has('score'), GS = null;
 function startScore() {
   const c = R.carry, sweet = !!BREADS[c.id].sweet, long = ['barra', 'semillas', 'nueces', 'chapata'].includes(c.id), marks = sweet ? [0.25, 0.5, 0.75] : long ? [0.17, 0.39, 0.61, 0.83] : [0.26, 0.5, 0.74];
   GS = { id: c.id, long, marks, hits: [], u: -0.22, i: 0, end: 0, col: DOUGH_TINT[c.id] || '#f6e8cb', sp: 0.42 + Math.min(0.14, mastery(c.id) * 0.04) }; mode = 'score'; ui.prompt(null); pan.act('knead'); setTimeout(() => { if (pan.action === 'knead') pan.action = null; }, 400);
-  let e = $('#score'); if (!e) { e = document.createElement('div'); e.id = 'score'; e.innerHTML = '<div class="k-title"></div><canvas width="560" height="210"></canvas><div class="sc-word"></div><div class="sc-keys"><span><kbd>E</kbd> cortar en cada marca</span><span><kbd>Esc</kbd> sin greñar</span></div>'; $('#ui').append(e); e.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); scoreKey('e'); }); }
-  e.classList.remove('hide'); e.querySelector('.k-title').textContent = 'Greña el pan: corta cuando la cuchilla pase por cada marca'; e.querySelector('.sc-word').textContent = ''; document.body.classList.add('kneading'); sfx('page'); drawScore();
+  let e = $('#score'); if (!e) { e = document.createElement('div'); e.id = 'score'; e.innerHTML = '<div class="k-title"></div><canvas width="560" height="210"></canvas><div class="sc-word"></div><div class="sc-keys"><span><kbd>E</kbd> 표시마다 자르기</span><span><kbd>Esc</kbd> 칼집 없이</span></div>'; $('#ui').append(e); e.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); scoreKey('e'); }); }
+  e.classList.remove('hide'); e.querySelector('.k-title').textContent = '빵에 칼집 내기: 칼날이 표시를 지날 때 잘라'; e.querySelector('.sc-word').textContent = ''; document.body.classList.add('kneading'); sfx('page'); drawScore();
 }
 function scoreKey(k) {
   const g = GS; if (!g || g.end) return;
@@ -992,11 +992,11 @@ function scoreKey(k) {
   if (k !== 'e' && k !== ' ' && k !== 'enter') return; if (g.i >= g.marks.length || g.u < 0) return;
   const err = Math.abs(g.u - g.marks[g.i]), gr = err < 0.022 ? 'p' : err < 0.055 ? 'g' : 'm'; g.hits.push({ u: g.u, gr }); g.i++;
   sfx('cut'); if (gr === 'p') { sfx('perfect'); note(g.i + 2); cam.shake = 0.25; hit(0.04); } else if (gr === 'g') note(g.i); else sfx('meh');
-  $('#score .sc-word').textContent = gr === 'p' ? '¡Limpio!' : gr === 'g' ? 'Bien' : 'Torcido…'; if (g.i >= g.marks.length) g.end = 0.001;
+  $('#score .sc-word').textContent = gr === 'p' ? '깔끔!' : gr === 'g' ? '좋아' : '삐뚤어…'; if (g.i >= g.marks.length) g.end = 0.001;
 }
 function updateScore(dt) {
   const g = GS; if (!g) return;
-  if (g.end) { g.end += dt; if (g.end > 0.75) endScore(); } else { g.u += dt * g.sp; while (g.i < g.marks.length && g.u > g.marks[g.i] + 0.075) { g.hits.push({ u: g.marks[g.i], gr: 'x' }); g.i++; sfx('meh'); $('#score .sc-word').textContent = 'Se pasó…'; } if (g.i >= g.marks.length || g.u > 1.1) g.end = 0.001; }
+  if (g.end) { g.end += dt; if (g.end > 0.75) endScore(); } else { g.u += dt * g.sp; while (g.i < g.marks.length && g.u > g.marks[g.i] + 0.075) { g.hits.push({ u: g.marks[g.i], gr: 'x' }); g.i++; sfx('meh'); $('#score .sc-word').textContent = '지나쳤어…'; } if (g.i >= g.marks.length || g.u > 1.1) g.end = 0.001; }
   drawScore();
 }
 function drawScore() {
@@ -1018,7 +1018,7 @@ function endScore() {
   const g = GS, c = R.carry; GS = null; $('#score').classList.add('hide'); document.body.classList.remove('kneading'); mode = 'play';
   const sc = g.skip ? 0.55 : g.hits.reduce((a, h) => a + (h.gr === 'p' ? 1 : h.gr === 'g' ? 0.75 : h.gr === 'm' ? 0.35 : 0.2), 0) / g.marks.length;
   if (c) { c.scored = true; c.score = sc; }
-  if (!g.skip) { const all = g.hits.every(h => h.gr === 'p'); ui.toast(`${img(g.id)}${all ? '¡Greñado de libro!' : sc > 0.7 ? 'Buenos cortes' : sc > 0.45 ? 'Cortes pasables' : 'Cortes de principiante… pero es pan'}`, all ? 'gold' : sc > 0.7 ? 'good' : ''); if (all) { cnt('grena'); addRep(1); burst('spark', pan.x, 1.4, pan.z + 0.4, 12); } }
+  if (!g.skip) { const all = g.hits.every(h => h.gr === 'p'); ui.toast(`${img(g.id)}${all ? '교과서 같은 칼집!' : sc > 0.7 ? '좋은 칼집' : sc > 0.45 ? '그럭저럭 칼집' : '초보 칼집… 그래도 빵이야'}`, all ? 'gold' : sc > 0.7 ? 'good' : ''); if (all) { cnt('grena'); addRep(1); burst('spark', pan.x, 1.4, pan.z + 0.4, 12); } }
   useOven();
 }
 
@@ -1038,35 +1038,35 @@ function travel(to) {
 }
 function openFonda() {
   const c = R.carry, tray = c && c.stage === 'baked' && !c.burnt, mult = 0.9 * (bond('charca', 5) ? 1.2 : 1), pay = tray ? Math.round(priceOf(c.id) * c.n * mult * (c.id === R.fondaWant ? 1.5 : 1)) : 0; sfx('page');
-  const sh = ui.modal(`<button class="x">✕</button><h2>La fonda de Charca</h2><div class="sub">«Croac. Perdón. ¿Qué me traes?» Hoy el guiso pide <b>${BREADS[R.fondaWant].n.toLowerCase()}</b>: esa bandeja la pago vez y media.</div>
-    <div class="grid" style="grid-template-columns:1fr 1fr 1fr"><div class="mue"><img src="${ICON[tray ? c.id : R.fondaWant]}" alt=""><div class="nm">Vender la bandeja</div><div class="ds">${tray ? `${c.n} ${BREADS[c.id].pl} al por mayor${c.id === R.fondaWant ? ', y es el pan del guiso' : ''}.` : 'Tráele una bandeja de pan recién hecho en las manos y te la compra entera.'}</div><button class="btn sm ${tray ? 'main' : ''}" id="f-sell" ${tray ? '' : 'disabled'}>${tray ? `Vender · ${pay} ${coin}` : 'Nada que vender'}</button></div>
-    <div class="mue"><img src="${XI.item.trucha}" alt=""><div class="nm">Lo del zurrón</div><div class="ds">Huerta, monte y río: Charca lo compra todo para la cocina.${R.wd === 4 ? ' Hoy hay lonja: el pescado, vez y media.' : ''}</div><button class="btn sm main" id="f-fish">Vender del zurrón</button></div>
-    <div class="mue ${R.fed ? 'own' : ''}"><img src="${XI.face.charca.happy}" alt=""><div class="nm">Menú del día</div><div class="ds">Potaje, pan y flan. Sales con otro cuerpo: andas un 8 % más ligera hasta la noche.</div>${R.fed ? '<span class="sealed" style="font-size:15px">COMIDA</span>' : `<button class="btn sm ${S.money >= 8 ? 'main' : ''}" id="f-eat" ${S.money < 8 ? 'disabled' : ''}>Comer · 8 ${coin}</button>`}</div></div>`, 'paper');
+  const sh = ui.modal(`<button class="x">✕</button><h2>차르카의 주막</h2><div class="sub">"크르륵. 실례. 뭘 가져왔니?" 오늘 찌개엔 <b>${BREADS[R.fondaWant].n}</b>이(가) 필요해: 그 철판은 1.5배로 쳐줄게.</div>
+    <div class="grid" style="grid-template-columns:1fr 1fr 1fr"><div class="mue"><img src="${ICON[tray ? c.id : R.fondaWant]}" alt=""><div class="nm">철판 팔기</div><div class="ds">${tray ? `${BREADS[c.id].pl} ${c.n}개 도매${c.id === R.fondaWant ? ', 찌개에 들어갈 빵' : ''}.` : '손에 갓 구운 빵 철판을 들고 오면 통째로 사 줄게.'}</div><button class="btn sm ${tray ? 'main' : ''}" id="f-sell" ${tray ? '' : 'disabled'}>${tray ? `팔기 · ${pay} ${coin}` : '팔 게 없어'}</button></div>
+    <div class="mue"><img src="${XI.item.trucha}" alt=""><div class="nm">주머니 속 채집물</div><div class="ds">텃밭, 산, 강: 차르카가 부엌용으로 다 사 줘.${R.wd === 4 ? ' 오늘은 어시장: 생선 1.5배.' : ''}</div><button class="btn sm main" id="f-fish">주머니 물건 팔기</button></div>
+    <div class="mue ${R.fed ? 'own' : ''}"><img src="${XI.face.charca.happy}" alt=""><div class="nm">오늘의 메뉴</div><div class="ds">수프, 빵, 푸딩. 먹고 나면 몸이 가벼워: 밤까지 8% 빠르게 걸어.</div>${R.fed ? '<span class="sealed" style="font-size:15px">식사함</span>' : `<button class="btn sm ${S.money >= 8 ? 'main' : ''}" id="f-eat" ${S.money < 8 ? 'disabled' : ''}>먹기 · 8 ${coin}</button>`}</div></div>`, 'paper');
   sh.querySelector('.x').onclick = () => ui.closeModal();
   const sb = sh.querySelector('#f-sell'); if (tray) sb.onclick = () => { S.money += pay; R.today.reparto = (R.today.reparto || 0) + pay; S.total.earned += pay; S.total.sold += c.n; S.baked[c.id] = (S.baked[c.id] || 0) + c.n; gainPts('charca', 1); addRep(c.n); setCarry(null); ui.setMoney(S.money, true); sfx('stamp'); setTimeout(() => sfx('coin'), 150); ui.closeModal(); zoneCh.fonda[0].act('joy'); zoneCh.fonda[0].say('happy', 2); burst('spark', W.fondaPot[0], W.fondaPot[1], W.fondaPot[2], 14); ui.float(`+${pay}`, pan.x, 2, pan.z); checkLogros(); save(); };
-  sh.querySelector('#f-fish').onclick = () => openSell('La cocina de Charca', `«Croac. A ver qué traes.» ${R.wd === 4 ? 'Viernes de lonja: el pescado se paga vez y media.' : 'Los viernes hay lonja y el pescado se paga más.'}`, fishK(), 'charca');
-  const eb = sh.querySelector('#f-eat'); if (eb) eb.onclick = () => { S.money -= 8; R.today.spent += 8; R.fed = true; ui.setMoney(S.money, true); sfx('good'); pan.act('joy'); pan.say('happy', 2); burst('steam', W.fondaPot[0], W.fondaPot[1], W.fondaPot[2], 10); ui.closeModal(); ui.toast(`${face('charca', 'happy')} «Rebaña, que para eso está el pan.» Andas más ligera`, 'good'); save(); };
+  sh.querySelector('#f-fish').onclick = () => openSell('차르카의 부엌', `"크르륵. 뭘 가져왔나 보자." ${R.wd === 4 ? '금요일 어시장: 생선은 1.5배로 쳐줘.' : '금요일엔 어시장이 열려서 생선을 더 쳐줘.'}`, fishK(), 'charca');
+  const eb = sh.querySelector('#f-eat'); if (eb) eb.onclick = () => { S.money -= 8; R.today.spent += 8; R.fed = true; ui.setMoney(S.money, true); sfx('good'); pan.act('joy'); pan.say('happy', 2); burst('steam', W.fondaPot[0], W.fondaPot[1], W.fondaPot[2], 10); ui.closeModal(); ui.toast(`${face('charca', 'happy')} "수프에 빵을 적셔 먹으라고, 빵은 그러라고 있는 거야." 몸이 가벼워졌어`, 'good'); save(); };
 }
 function openMolino() {
   sfx('page'); const fl = ['harina', 'integral', 'centeno'];
-  const sh = ui.modal(`<button class="x">✕</button><h2>El molino de Tejo</h2><div class="sub">«Hmf. Aquí se compra por sacos, no por pellizcos.» Diez de golpe, un cuarto más barato que en el colmado.</div>
-    <div class="grid" style="grid-template-columns:repeat(3,1fr)">${fl.map(id => { const p = Math.round(ingPrice(id) * 10 * 0.75); return `<div class="mue"><img src="${XI.ing[id]}" alt=""><div class="nm">${ING[id].n}</div><div class="ds">Saco de 10 · tienes ${S.ing[id] || 0}</div><button class="btn sm ${S.money >= p ? 'main' : ''}" data-b="${id}" data-p="${p}" ${S.money < p ? 'disabled' : ''}>${p} ${coin}</button></div>`; }).join('')}</div>
-    <div class="bfoot"><button class="btn" id="m-free" ${R.milled ? 'disabled' : ''}>${R.milled ? 'Ya barriste hoy' : 'Barrer lo que cae de la muela (+2 harina)'}</button><span class="grow">Lo que barras es tuyo, una vez al día.</span></div>`, 'paper');
+  const sh = ui.modal(`<button class="x">✕</button><h2>테호의 방앗간</h2><div class="sub">"흠. 여긴 포대로 사는 거야, 한 줌씩이 아니라." 한 번에 10개, 잡화점보다 25% 싸.</div>
+    <div class="grid" style="grid-template-columns:repeat(3,1fr)">${fl.map(id => { const p = Math.round(ingPrice(id) * 10 * 0.75); return `<div class="mue"><img src="${XI.ing[id]}" alt=""><div class="nm">${ING[id].n}</div><div class="ds">10개 포대 · 보유 ${S.ing[id] || 0}</div><button class="btn sm ${S.money >= p ? 'main' : ''}" data-b="${id}" data-p="${p}" ${S.money < p ? 'disabled' : ''}>${p} ${coin}</button></div>`; }).join('')}</div>
+    <div class="bfoot"><button class="btn" id="m-free" ${R.milled ? 'disabled' : ''}>${R.milled ? '오늘은 이미 쓸었어' : '맷돌 밑 밀가루 쓸어 담기 (+2 밀가루)'}</button><span class="grow">쓸어 담는 건 네 거야, 하루 한 번.</span></div>`, 'paper');
   sh.querySelector('.x').onclick = () => ui.closeModal();
-  sh.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const p = Number(b.dataset.p), id = b.dataset.b; if (S.money < p) return sfx('no'); S.money -= p; R.today.spent += p; S.ing[id] = (S.ing[id] || 0) + 10; S.sup.tejo = (S.sup.tejo || 0) + p; ui.setMoney(S.money, true); sfx('stamp'); sfx('poof'); burst('flour', pan.x + 1, 1.2, pan.z - 0.6, 14); gainPts('tejo', 1); save(); ui.closeModal(); ui.toast(`${iimg(id)}+10 ${ING[id].n.toLowerCase()}`, 'good'); });
-  sh.querySelector('#m-free').onclick = () => { R.milled = true; S.ing.harina = (S.ing.harina || 0) + 2; sfx('good'); burst('flour', pan.x, 0.6, pan.z, 16); pan.act('give'); ui.closeModal(); ui.toast(`${iimg('harina')}Barres dos puñados de harina buena`, 'good'); save(); };
+  sh.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const p = Number(b.dataset.p), id = b.dataset.b; if (S.money < p) return sfx('no'); S.money -= p; R.today.spent += p; S.ing[id] = (S.ing[id] || 0) + 10; S.sup.tejo = (S.sup.tejo || 0) + p; ui.setMoney(S.money, true); sfx('stamp'); sfx('poof'); burst('flour', pan.x + 1, 1.2, pan.z - 0.6, 14); gainPts('tejo', 1); save(); ui.closeModal(); ui.toast(`${iimg(id)}${ING[id].n} +10`, 'good'); });
+  sh.querySelector('#m-free').onclick = () => { R.milled = true; S.ing.harina = (S.ing.harina || 0) + 2; sfx('good'); burst('flour', pan.x, 0.6, pan.z, 16); pan.act('give'); ui.closeModal(); ui.toast(`${iimg('harina')}고운 밀가루 두 줌을 쓸어 담았어`, 'good'); save(); };
 }
 // ---------- el aspecto: armario en casa y «La Percha» en la plaza ----------
 // Cada prenda: [id, nombre, color de la muestra, precio]. Lo de precio 0 viene de casa.
 const WEAR = {
-  pelo: { n: 'Peinado', who: 'pan', items: [['melena', 'Melena', '#33211c', 0], ['media', 'Media melena', '#33211c', 60], ['recogido', 'Moño alto', '#33211c', 80], ['coletas', 'Dos coletas', '#33211c', 80]] },
-  barba: { n: 'Barba', who: 'isart', items: [['corta', 'Barba corta', '#7a5238', 0], ['bigote', 'Bigote', '#7a5238', 40], ['nada', 'Afeitado', '#f1c9a8', 40]] },
-  tinte: { n: 'Color del pelo', items: [['castano', 'Castaño', '#33211c', 0], ['negro', 'Azabache', '#17110f', 50], ['cobre', 'Cobrizo', '#8a3f22', 70], ['miel', 'Miel', '#b9843f', 70], ['fresa', 'Fresa', '#d9627a', 120], ['plata', 'Plata', '#b9b3b0', 120]] },
-  head: { n: 'En la cabeza', items: [['nada', 'Nada', '#f4e6c8', 0], ['gorro', 'Gorro de obrador', '#fffdf7', 0], ['panuelo', 'Pañuelo rojo', '#e2664f', 45], ['gorra', 'Gorra beige', '#d8c4a0', 45], ['boina', 'Boina', '#3d3550', 60], ['paja', 'Sombrero de paja', '#e9cf8f', 90], ['flor', 'Flor', '#ff9ac1', 35], ['lazo', 'Lazo', '#ff7b9c', 35]] },
-  gafas: { n: 'Gafas', items: [['nada', 'Sin gafas', '#f4e6c8', 0], ['redondas', 'Redondas', '#e9dcc2', 50], ['rojas', 'De pasta roja', '#c9455a', 50]] },
-  peto: { n: 'El peto', items: [['denim', 'Vaquero', '#5f8fc4', 0], ['marino', 'Azul marino', '#34466b', 0], ['mostaza', 'Mostaza', '#d9a441', 60], ['verde', 'Verde huerto', '#6fa878', 60], ['frambuesa', 'Frambuesa', '#c9556b', 80], ['carbon', 'Carbón', '#4a4654', 80], ['lila', 'Lila', '#a58bc9', 80]] },
-  tee: { n: 'La camiseta', items: [['crema', 'Crema', '#fbf3e3', 0], ['menta', 'Menta', '#bfe6d8', 30], ['rosa', 'Rosa', '#ffc2c8', 30], ['cielo', 'Cielo', '#bcdcf2', 30], ['rayas', 'De rayas', '#e2664f', 50]] },
-  zap: { n: 'Zapatillas', items: [['blancas', 'Blancas', '#fdf8ee', 0], ['rojas', 'Rojas', '#e2664f', 35], ['menta', 'Menta', '#8fd0bd', 35], ['mostaza', 'Mostaza', '#e8b23c', 35], ['negras', 'Negras', '#3a3440', 35]] },
+  pelo: { n: '머리 모양', who: 'pan', items: [['melena', '긴 생머리', '#33211c', 0], ['media', '중간 머리', '#33211c', 60], ['recogido', '높은 올림머리', '#33211c', 80], ['coletas', '양갈래', '#33211c', 80]] },
+  barba: { n: '수염', who: 'isart', items: [['corta', '짧은 수염', '#7a5238', 0], ['bigote', '콧수염', '#7a5238', 40], ['nada', '깔끔 면도', '#f1c9a8', 40]] },
+  tinte: { n: '머리 색', items: [['castano', '밤색', '#33211c', 0], ['negro', '새까만색', '#17110f', 50], ['cobre', '구릿빛', '#8a3f22', 70], ['miel', '꿀색', '#b9843f', 70], ['fresa', '딸기색', '#d9627a', 120], ['plata', '은색', '#b9b3b0', 120]] },
+  head: { n: '머리에 쓰기', items: [['nada', '없음', '#f4e6c8', 0], ['gorro', '제빵 모자', '#fffdf7', 0], ['panuelo', '빨간 두건', '#e2664f', 45], ['gorra', '베이지 모자', '#d8c4a0', 45], ['boina', '베레모', '#3d3550', 60], ['paja', '밀짚모자', '#e9cf8f', 90], ['flor', '꽃', '#ff9ac1', 35], ['lazo', '리본', '#ff7b9c', 35]] },
+  gafas: { n: '안경', items: [['nada', '안 씀', '#f4e6c8', 0], ['redondas', '동그란 안경', '#e9dcc2', 50], ['rojas', '빨간 뿔테', '#c9455a', 50]] },
+  peto: { n: '멜빵바지', items: [['denim', '청', '#5f8fc4', 0], ['marino', '남색', '#34466b', 0], ['mostaza', '겨자색', '#d9a441', 60], ['verde', '풀빛', '#6fa878', 60], ['frambuesa', '산딸기색', '#c9556b', 80], ['carbon', '숯색', '#4a4654', 80], ['lila', '라일락', '#a58bc9', 80]] },
+  tee: { n: '티셔츠', items: [['crema', '크림색', '#fbf3e3', 0], ['menta', '민트', '#bfe6d8', 30], ['rosa', '분홍', '#ffc2c8', 30], ['cielo', '하늘색', '#bcdcf2', 30], ['rayas', '줄무늬', '#e2664f', 50]] },
+  zap: { n: '신발', items: [['blancas', '흰색', '#fdf8ee', 0], ['rojas', '빨강', '#e2664f', 35], ['menta', '민트', '#8fd0bd', 35], ['mostaza', '겨자색', '#e8b23c', 35], ['negras', '검정', '#3a3440', 35]] },
 };
 const WEAR_ORDER = ['pelo', 'barba', 'tinte', 'head', 'gafas', 'peto', 'tee', 'zap'];
 const isI = () => S.hero === 'isart';
@@ -1088,13 +1088,13 @@ function openWardrobe(keep, shop = false, slotSel = null, tryOn = null) {
   if (!keep) sfx(shop ? 'bell' : 'page'); pan.goto = null; pan.yawTo = shop ? 0.2 : 0.35; cam.zoomTo = 0.4; S.own ||= {};
   const slots = wearSlots(), slot = slots.includes(slotSel) ? slotSel : slots[0], T = tryOn || {}, look = { ...S.look, ...T };
   const pend = Object.entries(T).filter(([sl, id]) => !wearOwn(sl, id)), total = pend.reduce((a, [sl, id]) => a + WEAR[sl].items.find(x => x[0] === id)[3], 0);
-  const sh = ui.modal(`<button class="x">✕</button><h2>${shop ? 'La Percha' : 'El armario'}</h2><div class="sub">${shop ? `Pruébate lo que quieras: no cuesta nada mirar. Llevas ${S.money} ${coin}` : 'Lo que ya es tuyo. Lo demás se compra en La Percha, el puesto de la plaza.'}</div>
-    <div class="wtabs">${slots.map(sl => `<button class="wt ${sl === slot ? 'on' : ''}" data-sl="${sl}">${sl === 'tinte' && isI() ? 'Color de la barba' : WEAR[sl].n}${pend.some(p => p[0] === sl) ? '<i class="dot"></i>' : ''}</button>`).join('')}</div>
-    <div class="ropa scroll">${wearItems(slot).map(([id, n, c, p]) => { const own = wearOwn(slot, id), on = wearing(slot, look) === id; return `<button class="rp ${on ? 'on' : ''} ${own ? '' : shop ? 'buy' : 'lock'}" data-id="${id}" ${own || shop ? '' : 'disabled'}><i style="background:${c}"></i><b>${n}</b>${own ? (on ? '<small>puesto</small>' : '') : `<small>${p} <span class="coin sm"></span></small>`}</button>`; }).join('')}</div>
-    ${shop ? `<div class="wfoot">${pend.length ? `<span>${pend.length === 1 ? 'Una prenda nueva' : pend.length + ' prendas nuevas'}: <b>${total}</b> ${coin}</span><button class="btn main" id="w-buy" ${S.money < total ? 'disabled' : ''}>${S.money < total ? `Te faltan ${total - S.money}` : 'Me lo llevo puesto'}</button>` : '<span>Elige algo que no tengas para probártelo.</span>'}</div>` : ''}`, 'paper side');
+  const sh = ui.modal(`<button class="x">✕</button><h2>${shop ? '라 페르차' : '옷장'}</h2><div class="sub">${shop ? `마음껏 입어 봐: 구경은 공짜. 지갑에 ${S.money} ${coin}` : '이미 가진 것들. 나머지는 광장의 라 페르차에서 사.'}</div>
+    <div class="wtabs">${slots.map(sl => `<button class="wt ${sl === slot ? 'on' : ''}" data-sl="${sl}">${sl === 'tinte' && isI() ? '수염 색' : WEAR[sl].n}${pend.some(p => p[0] === sl) ? '<i class="dot"></i>' : ''}</button>`).join('')}</div>
+    <div class="ropa scroll">${wearItems(slot).map(([id, n, c, p]) => { const own = wearOwn(slot, id), on = wearing(slot, look) === id; return `<button class="rp ${on ? 'on' : ''} ${own ? '' : shop ? 'buy' : 'lock'}" data-id="${id}" ${own || shop ? '' : 'disabled'}><i style="background:${c}"></i><b>${n}</b>${own ? (on ? '<small>입는 중</small>' : '') : `<small>${p} <span class="coin sm"></span></small>`}</button>`; }).join('')}</div>
+    ${shop ? `<div class="wfoot">${pend.length ? `<span>새 옷 ${pend.length}벌: <b>${total}</b> ${coin}</span><button class="btn main" id="w-buy" ${S.money < total ? 'disabled' : ''}>${S.money < total ? `${total - S.money}코인 모자라` : '입고 살게'}</button>` : '<span>없는 걸 골라 입어 봐.</span>'}</div>` : ''}`, 'paper side');
   const m = sh.parentElement; m.style.background = 'none'; m.style.backdropFilter = 'none'; m.style.placeItems = 'center end'; if (keep) sh.style.animation = 'none';
   const restore = () => { m.style.background = m.style.backdropFilter = m.style.placeItems = ''; cam.zoomTo = shop ? 0.72 : 0.62; };
-  ui.onClose = () => { restore(); if (pend.length) { rebuildPan(); ui.toast('Lo que no has comprado vuelve a la percha'); } };
+  ui.onClose = () => { restore(); if (pend.length) { rebuildPan(); ui.toast('안 산 건 옷걸이로 돌아가'); } };
   const again = (sl, t) => { ui.onClose = null; openWardrobe(true, shop, sl, t); };
   sh.querySelector('.x').onclick = () => ui.closeModal(); sh.querySelectorAll('.wt').forEach(b => b.onclick = () => { sfx('tick'); again(b.dataset.sl, T); });
   sh.querySelectorAll('.rp:not(.lock)').forEach(b => b.onclick = () => {
@@ -1130,15 +1130,15 @@ function prestige() {
   for (const id of UPG_ORDER) { setUpgrade(id, false); setWip(id, UPG[id].at, false); } if (miga) { scene.remove(miga.root); miga = null; } if (brasa) { scene.remove(brasa.root); brasa = null; } if (leva) { scene.remove(leva.root); leva = null; } W.mixer.visible = false;
   Object.assign(S, { money: 30 + S.pm * 25, rep: 0, ing: { harina: 8, levadura: 4 }, up: {}, build: [], tr: {}, staff: {}, lata: 0, wood: 6, ayer: [], prices: {}, style: 'miel' }); delete S.mid; S.day++; save();
   ui.closeModal(); ui.fade(1); sfx('fanfare');
-  setTimeout(() => { R.zone = null; R.inHome = false; startDay(true); ui.fade(0); setTimeout(() => letter(['Has traspasado el obrador a Miga y a la cuadrilla, que lo llevarán como tú les enseñaste.', 'Te quedas lo que no se traspasa: las fichas de la abuela, la mano, los amigos, tu casa.', `Y un tarro de masa madre vieja, ${S.pm} ${S.pm === 1 ? 'cucharada' : 'cucharadas'}: todo tu pan vale un ${S.pm * 6} % más y las masas y el horno van un ${S.pm * 4} % más rápido.`, 'En la otra punta de la plaza hay un horno frío. Ya sabes qué hacer.'], `Obrador número ${S.runs + 1}`, () => { ui.dayTitle('Día ' + S.day, 'un horno nuevo que encender'); sfx('day'); }), 500); }, 900);
+  setTimeout(() => { R.zone = null; R.inHome = false; startDay(true); ui.fade(0); setTimeout(() => letter(['빵 공방을 미가와 공사대에게 물려줬어. 네가 가르친 대로 꾸려갈 거야.', '물려줄 수 없는 건 네가 가져: 할머니의 레시피 카드, 손맛, 친구들, 네 집.', `그리고 오래된 천연 발효종 한 병, ${S.pm}스푼: 모든 빵 값이 ${S.pm * 6}% 오르고 반죽과 화덕이 ${S.pm * 4}% 빨라져.`, '광장 반대편에 차가운 화덕이 있어. 뭘 해야 할지 알지?'], `${S.runs + 1}번째 빵 공방`, () => { ui.dayTitle(S.day + '일차', '불을 붙일 새 화덕'); sfx('day'); }), 500); }, 900);
 }
 function openLata() {
   sfx('page'); const draw = () => {
     const inter = Math.min(30, Math.floor((S.lata || 0) * 0.04));
-    const sh = ui.modal(`<button class="x">✕</button><h2>La lata de la abuela</h2><div class="sub">Lo que guardes aquí crece un 4 % cada noche (hasta 30 por noche). No se toca para pagar: hay que sacarlo.</div>
-      <div class="tinbox"><div class="tinbig"><b>${S.lata || 0} ${coin}</b></div><div style="flex:1"><div class="statg"><span>En el monedero</span><b>${S.money} ${coin}</b><span>Esta noche crecerá</span><b>+${inter} ${coin}</b></div>
-      <div class="lbl">Guardar</div><div class="btnrow">${[10, 50, 'todo'].map(n => `<button class="btn sm" data-in="${n}" ${S.money < (n === 'todo' ? 1 : n) ? 'disabled' : ''}>${n === 'todo' ? 'Todo' : '+' + n}</button>`).join('')}</div>
-      <div class="lbl">Sacar</div><div class="btnrow">${[10, 50, 'todo'].map(n => `<button class="btn sm" data-out="${n}" ${(S.lata || 0) < (n === 'todo' ? 1 : n) ? 'disabled' : ''}>${n === 'todo' ? 'Todo' : '−' + n}</button>`).join('')}</div></div></div>`, 'paper');
+    const sh = ui.modal(`<button class="x">✕</button><h2>할머니의 저금통</h2><div class="sub">여기 넣은 돈은 매일 밤 4%씩 불어나 (밤마다 최대 30). 결제에 자동으로 쓰이지 않아: 직접 꺼내야 해.</div>
+      <div class="tinbox"><div class="tinbig"><b>${S.lata || 0} ${coin}</b></div><div style="flex:1"><div class="statg"><span>지갑 속</span><b>${S.money} ${coin}</b><span>오늘 밤 불어남</span><b>+${inter} ${coin}</b></div>
+      <div class="lbl">넣기</div><div class="btnrow">${[10, 50, 'todo'].map(n => `<button class="btn sm" data-in="${n}" ${S.money < (n === 'todo' ? 1 : n) ? 'disabled' : ''}>${n === 'todo' ? '전부' : '+' + n}</button>`).join('')}</div>
+      <div class="lbl">꺼내기</div><div class="btnrow">${[10, 50, 'todo'].map(n => `<button class="btn sm" data-out="${n}" ${(S.lata || 0) < (n === 'todo' ? 1 : n) ? 'disabled' : ''}>${n === 'todo' ? '전부' : '−' + n}</button>`).join('')}</div></div></div>`, 'paper');
     sh.style.animation = draw.again ? 'none' : ''; draw.again = true; sh.querySelector('.x').onclick = () => ui.closeModal();
     const mv = (n, sign) => { const amt = n === 'todo' ? (sign > 0 ? S.money : S.lata) : Number(n); S.money -= sign * amt; S.lata = (S.lata || 0) + sign * amt; ui.setMoney(S.money, true); sfx('coin'); W.home.tin.scale.setScalar(1.2); setTimeout(() => W.home.tin.scale.setScalar(1), 150); save(); draw(); };
     sh.querySelectorAll('[data-in]').forEach(b => b.onclick = () => mv(b.dataset.in, 1)); sh.querySelectorAll('[data-out]').forEach(b => b.onclick = () => mv(b.dataset.out, -1));
@@ -1146,24 +1146,24 @@ function openLata() {
 }
 function openVitrina() {
   sfx('page'); const tot = Object.values(S.baked).reduce((a, b) => a + b, 0);
-  const sh = ui.modal(`<button class="x">✕</button><h2>Vitrina y diario</h2><div class="sub">Cada pan que dominas se queda en la vitrina. Maestría: 16, 48 y 120 horneados.</div>
+  const sh = ui.modal(`<button class="x">✕</button><h2>진열장과 일기</h2><div class="sub">마스터한 빵은 진열장에 남아. 숙련: 16, 48, 120회 구움.</div>
     <div class="troph">${BREAD_ORDER.map(id => { const k = S.recipes.includes(id), m = mastery(id); return `<div class="tr ${k ? '' : 'unk'}"><img src="${ICON[id]}" alt=""><div>${k ? BREADS[id].n : '???'}</div><div class="st">${'★'.repeat(m)}${'☆'.repeat(3 - m)}</div><div style="color:var(--soft)">${S.baked[id] || 0}</div></div>`; }).join('')}</div>
-    <div class="lbl">Logros · ${LOGROS.filter(l => S.ach[l[0]]).length} de ${LOGROS.length}</div><div class="logs scroll">${LOGROS.map(([id, n, d, p]) => `<span class="lg ${S.ach[id] ? 'on' : ''}" title="${d}"><b>${S.ach[id] ? '★' : '☆'}</b>${n}<small>${S.ach[id] ? 'conseguido' : d} · ${p}</small></span>`).join('')}</div>
-    <div class="lbl">Masa madre vieja${S.pm ? ` · ${S.pm} ${S.pm === 1 ? 'cucharada' : 'cucharadas'}: +${S.pm * 6} % al precio, +${S.pm * 4} % de velocidad` : ''}</div><div style="display:flex;gap:14px;align-items:center;font:700 16px var(--hand);color:var(--soft);line-height:1.25"><span style="flex:1">${(S.hornadas || 0) > (S.runHornadas || 0) ? `Traspasar el obrador y encender otro horno desde cero. Pierdes monedas, despensa, obras, taller, equipo y fama. Conservas recetas, maestría, amistades, casa, ropa y logros. Te llevarías <b>${pmGain()} ${pmGain() === 1 ? 'cucharada' : 'cucharadas'}</b> de masa madre (cuanto más hayas ganado en este obrador, más).` : 'Cuando celebres la Hornada en este obrador podrás traspasarlo y empezar otro con la masa madre de este: es lo que hace que cada obrador rinda más que el anterior.'}</span>${(S.hornadas || 0) > (S.runHornadas || 0) ? '<button class="btn" id="v-pm">Traspasar el obrador</button>' : ''}</div>
-    <div class="lbl">El diario</div><div class="statg" style="grid-template-columns:1fr auto 1fr auto"><span>Días en Migas</span><b>${S.day}</b><span>Panes horneados</span><b>${tot}</b><span>Panes vendidos</span><b>${S.total.sold}</b><span>Monedas ganadas</span><b>${S.total.earned}</b><span>Fichas de la abuela</span><b>${S.recipes.length} de 10</b><span>Obras hechas</span><b>${UPG_ORDER.filter(x => S.up[x]).length} de 12</b><span>Renombre</span><b>${'★'.repeat(renown()) || '—'}</b><span>Comodidad de la casa</span><b>${comfort()} de ${MUE_ORDER.length}</b></div>`, 'paper');
+    <div class="lbl">업적 · ${LOGROS.filter(l => S.ach[l[0]]).length}/${LOGROS.length}</div><div class="logs scroll">${LOGROS.map(([id, n, d, p]) => `<span class="lg ${S.ach[id] ? 'on' : ''}" title="${d}"><b>${S.ach[id] ? '★' : '☆'}</b>${n}<small>${S.ach[id] ? '달성' : d} · ${p}</small></span>`).join('')}</div>
+    <div class="lbl">오래된 천연 발효종${S.pm ? ` · ${S.pm}스푼: 가격 +${S.pm * 6}%, 속도 +${S.pm * 4}%` : ''}</div><div style="display:flex;gap:14px;align-items:center;font:700 16px var(--hand);color:var(--soft);line-height:1.25"><span style="flex:1">${(S.hornadas || 0) > (S.runHornadas || 0) ? `공방을 물려주고 새 화덕에 처음부터 다시 시작해. 코인, 창고, 공사, 작업실, 직원, 명성을 잃어. 레시피, 숙련, 인연, 집, 옷, 업적은 남아. 천연 발효종 <b>${pmGain()}스푼</b>을 가져가 (이 공방에서 많이 벌수록 더 많이).` : '이 공방에서 오나다 축제를 열면 물려주고 천연 발효종을 들고 새 공방을 시작할 수 있어: 공방마다 전보다 더 잘 돌아가게 되는 비결이야.'}</span>${(S.hornadas || 0) > (S.runHornadas || 0) ? '<button class="btn" id="v-pm">공방 물려주기</button>' : ''}</div>
+    <div class="lbl">일기</div><div class="statg" style="grid-template-columns:1fr auto 1fr auto"><span>미가스에서 보낸 날</span><b>${S.day}</b><span>구운 빵</span><b>${tot}</b><span>판 빵</span><b>${S.total.sold}</b><span>번 코인</span><b>${S.total.earned}</b><span>할머니의 카드</span><b>${S.recipes.length}/10</b><span>완료한 공사</span><b>${UPG_ORDER.filter(x => S.up[x]).length}/12</b><span>명성</span><b>${'★'.repeat(renown()) || '—'}</b><span>집의 아늑함</span><b>${comfort()}/${MUE_ORDER.length}</b></div>`, 'paper');
   sh.querySelector('.x').onclick = () => ui.closeModal();
-  const pb = sh.querySelector('#v-pm'); if (pb) pb.onclick = () => { if (pb.dataset.sure) prestige(); else { pb.dataset.sure = 1; pb.textContent = '¿Seguro? Pulsa otra vez'; pb.classList.add('main'); sfx('tick'); } };
+  const pb = sh.querySelector('#v-pm'); if (pb) pb.onclick = () => { if (pb.dataset.sure) prestige(); else { pb.dataset.sure = 1; pb.textContent = '정말? 한 번 더 눌러'; pb.classList.add('main'); sfx('tick'); } };
 }
 function applyHomePos() { for (const id of MUE_ORDER) { const g = W.home.fur[id], p = (S.homePos || {})[id] || g.userData.home; g.position.x = p[0]; g.position.z = p[1]; g.rotation.y = p[2]; g.scale.setScalar(1); } }
 function startDecor() {
-  const own = MUE_ORDER.filter(id => S.home[id]); if (!own.length) return ui.toast('Aún no tienes muebles que mover. Mira el catálogo.'), sfx('no');
+  const own = MUE_ORDER.filter(id => S.home[id]); if (!own.length) return ui.toast('옮길 가구가 아직 없어. 카탈로그를 봐.'), sfx('no');
   S.homePos ||= {}; R.decor = { own, i: 0 }; pan.goto = null; pan.vx = pan.vz = 0; document.body.classList.add('kneading'); sfx('page');
-  R.decor.card = ui.card('<span style="font-size:22px">Colocando: <b id="dc-name"></b></span><small><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mover · <kbd>R</kbd> girar · <kbd>Q</kbd> siguiente mueble · <kbd>X</kbd> a su sitio · <kbd>E</kbd> listo</small>', 0);
+  R.decor.card = ui.card('<span style="font-size:22px">배치 중: <b id="dc-name"></b></span><small><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 옮기기 · <kbd>R</kbd> 회전 · <kbd>Q</kbd> 다음 가구 · <kbd>X</kbd> 원위치 · <kbd>E</kbd> 완료</small>', 0);
 }
 function decorKey(k) {
   const D = R.decor, id = D.own[D.i], g = W.home.fur[id];
   if (k === 'q' || k === 'tab') { D.i = (D.i + 1) % D.own.length; sfx('tick'); } else if (k === 'r') { g.rotation.y += Math.PI / 4; sfx('pop'); } else if (k === 'x') { const h = g.userData.home; g.position.x = h[0]; g.position.z = h[1]; g.rotation.y = h[2]; sfx('page'); }
-  else if (k === 'e' || k === 'enter' || k === 'escape' || k === ' ') { for (const o of D.own) { const f = W.home.fur[o]; S.homePos[o] = [f.position.x, f.position.z, f.rotation.y]; f.scale.setScalar(1); } D.card.remove(); R.decor = null; document.body.classList.remove('kneading'); sfx('stamp'); save(); ui.toast('Cada cosa en su sitio.', 'good'); }
+  else if (k === 'e' || k === 'enter' || k === 'escape' || k === ' ') { for (const o of D.own) { const f = W.home.fur[o]; S.homePos[o] = [f.position.x, f.position.z, f.rotation.y]; f.scale.setScalar(1); } D.card.remove(); R.decor = null; document.body.classList.remove('kneading'); sfx('stamp'); save(); ui.toast('제자리 정리 완료.', 'good'); }
 }
 function updateDecor(dt) {
   const D = R.decor, id = D.own[D.i], g = W.home.fur[id]; const nm = document.getElementById('dc-name'); if (nm && nm.textContent !== MUEBLES[id].n) nm.textContent = MUEBLES[id].n;
@@ -1174,9 +1174,9 @@ function updateDecor(dt) {
 }
 function openCatalog(keep) {
   if (!keep) sfx('page');
-  const sh = ui.modal(`<button class="x">✕</button><h2>Catálogo «Hogar, dulce horno»</h2><div class="sub">Cada mueble es un punto de comodidad: te levantas más ligera (andas un 3 % más rápido) y con mejor cara (un 4 % más de propinas). Llevas ${comfort()} de ${MUE_ORDER.length} · ${S.money} ${coin}</div>
-    <div class="row" style="display:flex;justify-content:flex-end;margin:-8px 0 10px"><button class="btn sm" id="c-move">Recolocar los muebles</button></div>
-    <div class="grid scroll">${MUE_ORDER.map(id => { const m = MUEBLES[id], own = S.home[id]; return `<div class="mue ${own ? 'own' : ''}"><img src="${XI.mue[id]}" alt=""><div class="nm">${m.n}</div><div class="ds">${m.d}</div>${own ? '<span class="sealed" style="font-size:15px">EN CASA</span>' : `<button class="btn sm ${S.money >= m.p ? 'main' : ''}" data-buy="${id}" ${S.money < m.p ? 'disabled' : ''}>${m.p} ${coin}</button>`}</div>`; }).join('')}</div>`, 'paper');
+  const sh = ui.modal(`<button class="x">✕</button><h2>카탈로그 "달콤한 우리 집"</h2><div class="sub">가구 하나마다 아늑함 1점: 더 가벼운 몸(이동 속도 +3%)과 더 좋은 인상(팁 +4%). ${comfort()}/${MUE_ORDER.length}점 · ${S.money} ${coin}</div>
+    <div class="row" style="display:flex;justify-content:flex-end;margin:-8px 0 10px"><button class="btn sm" id="c-move">가구 다시 배치</button></div>
+    <div class="grid scroll">${MUE_ORDER.map(id => { const m = MUEBLES[id], own = S.home[id]; return `<div class="mue ${own ? 'own' : ''}"><img src="${XI.mue[id]}" alt=""><div class="nm">${m.n}</div><div class="ds">${m.d}</div>${own ? '<span class="sealed" style="font-size:15px">우리 집에 있음</span>' : `<button class="btn sm ${S.money >= m.p ? 'main' : ''}" data-buy="${id}" ${S.money < m.p ? 'disabled' : ''}>${m.p} ${coin}</button>`}</div>`; }).join('')}</div>`, 'paper');
   if (keep) sh.style.animation = 'none'; sh.querySelector('.x').onclick = () => ui.closeModal(); sh.querySelector('#c-move').onclick = () => { ui.closeModal(); startDecor(); };
   sh.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const id = b.dataset.buy, m = MUEBLES[id]; if (S.money < m.p) return sfx('no'); S.money -= m.p; R.today.spent += m.p; S.home[id] = true; ui.setMoney(S.money, true); W.home.fur[id].visible = true; const wp = new THREE.Vector3(); W.home.fur[id].getWorldPosition(wp); sfx('stamp'); sfx('fanfare'); burst('confetti', wp.x, 1.6, wp.z, 50); burst('spark', wp.x, 1, wp.z, 16); save(); openCatalog(true); });
 }
@@ -1184,14 +1184,14 @@ function openPause() {
   snap(); saveMid();
   const saveCfg = () => { localStorage.setItem('pantastic-cfg', JSON.stringify(CFG)); setVolume(CFG.mus, CFG.sfx); setQuality(CFG.q); };
   const can = mode === 'play' && !R.ended, shot = saves.getShot(slot);
-  const sh = ui.modal(`<button class="x">✕</button><h2>Pausa</h2><div class="sub">El obrador espera. Día ${S.day} · ${S.money} ${coin}</div>
-    <div class="psave lib-c${slot}"><div class="ph">${shot ? `<img src="${shot}" alt="">` : ''}</div><div class="pi"><b>${saves.nameOf(S, slot)}</b><small id="p-when">Se guarda sola. Recién guardada</small><div class="pb"><button class="btn sm" id="p-save">Guardar ahora</button><button class="btn sm" id="p-redo" ${can ? '' : 'disabled'}>Repetir el día desde la mañana</button></div></div></div>
-    <div class="set"><span>Música</span><input type="range" min="0" max="1" step="0.05" value="${CFG.mus}" id="v-m"><span>Efectos</span><input type="range" min="0" max="1" step="0.05" value="${CFG.sfx}" id="v-s"><span>Gráficos</span><span class="seg"><button data-q="alta" class="btn sm ${CFG.q === 'alta' ? 'main' : ''}">Nítidos</button> <button data-q="media" class="btn sm ${CFG.q === 'media' ? 'main' : ''}">Ligeros</button></span><span>Sonido</span><span class="seg"><button data-snd="real" class="btn sm ${CFG.snd !== 'synth' ? 'main' : ''}">Grabado</button> <button data-snd="synth" class="btn sm ${CFG.snd === 'synth' ? 'main' : ''}">De sintetizador</button></span></div>
-    <div class="lbl">Controles</div><div class="ctl"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>moverse (o clic en el suelo)</span><span><kbd>E</kbd></span><span>acción; mantener para confirmar</span><span><kbd>F</kbd></span><span>mantener: que corra el reloj</span><span><kbd>L</kbd></span><span>libreta</span><span><kbd>B</kbd></span><span>cartel «Vuelvo enseguida»</span><span><kbd>M</kbd></span><span>silenciar</span><span><kbd>R</kbd></span><span>la radio del obrador: sintonizar emisoras</span></div>
-    <div class="bfoot"><button class="btn" id="p-title">Cambiar de libreta</button><span class="grow">Tus partidas están en la pantalla de título.</span><button class="btn main" id="p-go">Seguir horneando</button></div>`, 'paper');
+  const sh = ui.modal(`<button class="x">✕</button><h2>일시정지</h2><div class="sub">공방이 기다려. ${S.day}일차 · ${S.money} ${coin}</div>
+    <div class="psave lib-c${slot}"><div class="ph">${shot ? `<img src="${shot}" alt="">` : ''}</div><div class="pi"><b>${saves.nameOf(S, slot)}</b><small id="p-when">자동 저장돼. 방금 저장됨</small><div class="pb"><button class="btn sm" id="p-save">지금 저장</button><button class="btn sm" id="p-redo" ${can ? '' : 'disabled'}>오늘 아침부터 다시</button></div></div></div>
+    <div class="set"><span>음악</span><input type="range" min="0" max="1" step="0.05" value="${CFG.mus}" id="v-m"><span>효과음</span><input type="range" min="0" max="1" step="0.05" value="${CFG.sfx}" id="v-s"><span>그래픽</span><span class="seg"><button data-q="alta" class="btn sm ${CFG.q === 'alta' ? 'main' : ''}">선명</button> <button data-q="media" class="btn sm ${CFG.q === 'media' ? 'main' : ''}">가벼움</button></span><span>소리</span><span class="seg"><button data-snd="real" class="btn sm ${CFG.snd !== 'synth' ? 'main' : ''}">녹음</button> <button data-snd="synth" class="btn sm ${CFG.snd === 'synth' ? 'main' : ''}">신디사이저</button></span></div>
+    <div class="lbl">조작법</div><div class="ctl"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>이동 (또는 바닥 클릭)</span><span><kbd>E</kbd></span><span>행동; 길게 누르면 확인</span><span><kbd>F</kbd></span><span>길게 누르기: 시간 빨리 가기</span><span><kbd>L</kbd></span><span>공책</span><span><kbd>B</kbd></span><span>"금방 돌아와요" 팻말</span><span><kbd>M</kbd></span><span>음소거</span><span><kbd>R</kbd></span><span>공방 라디오: 채널 맞추기</span></div>
+    <div class="bfoot"><button class="btn" id="p-title">다른 공책 고르기</button><span class="grow">저장한 게임은 타이틀 화면에 있어.</span><button class="btn main" id="p-go">계속 굽기</button></div>`, 'paper');
   sh.querySelector('.x').onclick = sh.querySelector('#p-go').onclick = () => ui.closeModal(); sh.querySelector('#p-title').onclick = () => { saveMid(); jump(null); };
-  sh.querySelector('#p-save').onclick = (e) => { snap(); saveMid(); sfx('stamp'); ui.saved('Guardada'); const b = e.currentTarget; b.textContent = '¡Guardada!'; sh.querySelector('#p-when').textContent = 'Guardada ahora mismo, con foto nueva'; const im = sh.querySelector('.ph'); im.innerHTML = `<img src="${saves.getShot(slot)}" alt="">`; setTimeout(() => { if (b.isConnected) b.textContent = 'Guardar ahora'; }, 1400); };
-  const redo = sh.querySelector('#p-redo'); redo.onclick = () => { if (!redo.dataset.sure) { redo.dataset.sure = 1; redo.textContent = '¿Seguro? Se pierde lo de hoy'; redo.classList.add('main'); sfx('tick'); return; } if (saves.rewind(slot, S.day)) { sfx('page'); ui.fade(1); setTimeout(() => jump(slot), 350); } else { sfx('no'); redo.textContent = 'No hay mañana guardada de hoy'; } };
+  sh.querySelector('#p-save').onclick = (e) => { snap(); saveMid(); sfx('stamp'); ui.saved('저장됨'); const b = e.currentTarget; b.textContent = '저장 완료!'; sh.querySelector('#p-when').textContent = '방금 저장, 새 사진 포함'; const im = sh.querySelector('.ph'); im.innerHTML = `<img src="${saves.getShot(slot)}" alt="">`; setTimeout(() => { if (b.isConnected) b.textContent = '지금 저장'; }, 1400); };
+  const redo = sh.querySelector('#p-redo'); redo.onclick = () => { if (!redo.dataset.sure) { redo.dataset.sure = 1; redo.textContent = '정말? 오늘 진행은 사라져'; redo.classList.add('main'); sfx('tick'); return; } if (saves.rewind(slot, S.day)) { sfx('page'); ui.fade(1); setTimeout(() => jump(slot), 350); } else { sfx('no'); redo.textContent = '오늘 아침 저장이 없어'; } };
   sh.querySelector('#v-m').oninput = (e) => { CFG.mus = Number(e.target.value); saveCfg(); }; sh.querySelector('#v-s').oninput = (e) => { CFG.sfx = Number(e.target.value); saveCfg(); sfx('pop'); };
   sh.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { CFG.q = b.dataset.q; saveCfg(); sh.querySelectorAll('[data-q]').forEach(x => x.classList.toggle('main', x === b)); });
   sh.querySelectorAll('[data-snd]').forEach(b => b.onclick = () => { CFG.snd = b.dataset.snd; saveCfg(); setSound(CFG.snd !== 'synth'); sh.querySelectorAll('[data-snd]').forEach(x => x.classList.toggle('main', x === b)); sfx('bell'); });
@@ -1215,8 +1215,8 @@ function awayReport() {
   const h = Math.min(8, (Date.now() - (S.last || Date.now())) / 3600000); if (h < 0.17) return;
   let coins = 0; if (S.up.puesto || S.staff.chispa) coins = Math.round(h * ((lvl() + 1) * 3 + renown() * 2) * (S.up.puesto && S.staff.chispa ? 1.5 : 1));
   const madre = h >= 1, miel = vidaAway(h); if (madre) S.madreBuff = S.day; if (!coins && !madre && !miel) return; S.money += coins; R.madre = madre || R.madre; ui.setMoney(S.money, true); save();
-  const txt = Math.floor(h) ? `${Math.floor(h)} h${Math.round((h % 1) * 60) > 5 ? ' y ' + Math.round((h % 1) * 60) + ' min' : ''}` : `${Math.round(h * 60)} min`;
-  letter([`Has estado fuera ${txt}.`, coins ? `El ${S.up.puesto ? 'puesto de la plaza' : 'reparto'} siguió vendiendo: +${coins} monedas en la caja.` : 'El obrador ha estado tranquilo.', madre ? 'La masa madre ha tenido tiempo de sobra: hoy las masas suben un 20 % más rápido.' : 'Con una hora fuera, la masa madre coge fuerza y las masas suben antes.', miel].filter(Boolean), 'Mientras no estabas', () => sfx('coin'));
+  const txt = Math.floor(h) ? `${Math.floor(h)}시간${Math.round((h % 1) * 60) > 5 ? ' ' + Math.round((h % 1) * 60) + '분' : ''}` : `${Math.round(h * 60)}분`;
+  letter([`${txt} 동안 자리를 비웠어.`, coins ? `${S.up.puesto ? '광장 노점' : '납품'}이(가) 계속 팔았어: 금고에 +${coins}코인.` : '공방은 조용했어.', madre ? '천연 발효종이 푹 쉬었어: 오늘 반죽이 20% 빨리 부풀어.' : '한 시간 비우면 천연 발효종이 힘을 얻어 반죽이 일찍 부풀어.', miel].filter(Boolean), '네가 없는 동안', () => sfx('coin'));
 }
 
 /** Por dónde va cada logro: [llevas, hacen falta], o nada si no se puede contar. */
@@ -1236,37 +1236,37 @@ function checkLogros() {
     racha: (C.tillBest || 0) >= 10, hacha: !!C.chop5, gato: (C.pets || 0) >= 5, brillo: (C.finds || 0) >= 20, patos: (C.ducks || 0) >= 12, patitos: (S.ducklings || 0) >= 6, anio: S.day > 28, hornada: (S.hornadas || 0) >= 1, hornada3: (S.hornadas || 0) >= 3, m3: BREAD_ORDER.some(b => mastery(b) >= 3), equipo: STAFF_ORDER.every(x => S.staff[x]) && S.up.miga,
   };
   Object.assign(ok, vidaLogros()); ok.dial = RADIO.every(st => stOpen(st) && S.radio?.found[st.id]);
-  let k = 0; for (const [id, name, , prize] of LOGROS) if (ok[id] && !S.ach[id]) { S.ach[id] = true; S.money += prize; setTimeout(() => { sfx('fanfare'); ui.setMoney(S.money, true); ui.toast(`★ Logro: ${name} · +${prize} <span class="coin sm"></span>`, 'gold'); }, 900 + 2700 * k++); const st = RADIO.find(x => x.need === id); if (st) setTimeout(() => { sfx('ding'); ui.toast(`<kbd>R</kbd> Una emisora nueva llega a Migas: búscala en el dial, cerca del ${Math.round(st.f)}`, 'good'); }, 900 + 2700 * k++); }
+  let k = 0; for (const [id, name, , prize] of LOGROS) if (ok[id] && !S.ach[id]) { S.ach[id] = true; S.money += prize; setTimeout(() => { sfx('fanfare'); ui.setMoney(S.money, true); ui.toast(`★ 업적: ${name} · +${prize} <span class="coin sm"></span>`, 'gold'); }, 900 + 2700 * k++); const st = RADIO.find(x => x.need === id); if (st) setTimeout(() => { sfx('ding'); ui.toast(`<kbd>R</kbd> 새 라디오 채널이 미가스에 도착: 다이얼 ${Math.round(st.f)} 근처에서 찾아 봐`, 'good'); }, 900 + 2700 * k++); }
   if (k) save();
 }
-function toggleBrb() { R.autoBrb = false; R.brb = !R.brb; W.brb.visible = R.brb; $('#brb').classList.toggle('hide', !R.brb); sfx(R.brb ? 'place' : 'bell'); ui.toast(R.brb ? (miga ? 'Cartel puesto. Miga se queda al mando.' : 'Cartel puesto: nadie entra ni se impacienta. A pasear.') : 'Cartel fuera: ¡abierto otra vez!'); }
+function toggleBrb() { R.autoBrb = false; R.brb = !R.brb; W.brb.visible = R.brb; $('#brb').classList.toggle('hide', !R.brb); sfx(R.brb ? 'place' : 'bell'); ui.toast(R.brb ? (miga ? '팻말 걸었어. 미가가 지켜.' : '팻말 걸었어: 아무도 안 들어오고 조급해하지 않아. 산책 가자.') : '팻말 거뒀어: 다시 오픈!'); }
 function chat(st) {
   if (R.recado?.to === st.nb) setTimeout(() => recadoDone(st.nb, st), 600);
   const N = NEIGH[st.nb]; R.chatted[st.nb] = true; st.to = null; st.t = 6; pan.yawTo = Math.atan2(st.ch.x - pan.x, st.ch.z - pan.z);
   const story = hearts(st.nb) >= 4 && !S.story[st.nb]; if (story) S.story[st.nb] = true;
-  talk(st, story ? STORY[st.nb] : [pick(N.charla)], () => { if (story) { addRep(3); ui.toast(`${face(st.nb, 'happy')} ${N.n} te ha contado algo que no cuenta a cualquiera. +3 ♥`, 'gold'); } const h0 = hearts(st.nb); gainPts(st.nb, 1); sfx('heart'); ui.float('♥', st.ch.x, 2.4, st.ch.z, 'heart'); st.ch.act('joy'); if (hearts(st.nb) >= 2 && !S.gave[st.nb]) { S.gave[st.nb] = true; setTimeout(() => talk(st, N.receta, () => unlock(N.gives, N.n)), 900); } save(); });
+  talk(st, story ? STORY[st.nb] : [pick(N.charla)], () => { if (story) { addRep(3); ui.toast(`${face(st.nb, 'happy')} ${N.n}이(가) 아무에게나 안 하는 이야기를 해 줬어. +3 ♥`, 'gold'); } const h0 = hearts(st.nb); gainPts(st.nb, 1); sfx('heart'); ui.float('♥', st.ch.x, 2.4, st.ch.z, 'heart'); st.ch.act('joy'); if (hearts(st.nb) >= 2 && !S.gave[st.nb]) { S.gave[st.nb] = true; setTimeout(() => talk(st, N.receta, () => unlock(N.gives, N.n)), 900); } save(); });
 }
 function find(f) {
   cnt('finds'); R.finds.splice(R.finds.indexOf(f), 1); W.findMesh[f.i].visible = false; sfx('perfect'); burst('spark', f.x, 0.6, f.z, 14); pan.act('joy');
   if (Math.random() < 0.5) { const n = 2 + Math.floor(Math.random() * 5); S.money += n; ui.setMoney(S.money, true); ui.float(`+${n}`, f.x, 1.4, f.z); ui.toast(`<span class="coin sm"></span> ${pick(HALLAZGO)}`); }
-  else { const g = pick(['nueces', 'aceitunas', 'semillas', 'levadura']); S.ing[g] = (S.ing[g] || 0) + 1; ui.float(`+1 ${ING[g].n.toLowerCase()}`, f.x, 1.4, f.z, 'star'); ui.toast(`${iimg(g)}${pick(HALLAZGO)}`); }
+  else { const g = pick(['nueces', 'aceitunas', 'semillas', 'levadura']); S.ing[g] = (S.ing[g] || 0) + 1; ui.float(`${ING[g].n} +1`, f.x, 1.4, f.z, 'star'); ui.toast(`${iimg(g)}${pick(HALLAZGO)}`); }
   save();
 }
 function openMail() {
   const m = R.mail, N = NEIGH[m.from]; R.mail = null; sfx('page');
-  letter([`Pan:`, m.text, m.gift.coins ? `(Dentro hay ${m.gift.coins} monedas envueltas en papel de periódico.)` : `(Dentro hay ${m.gift.n} de ${ING[m.gift.ing].n.toLowerCase()}.)`, `— ${N.n}`], 'Una carta en el buzón', () => { if (m.gift.coins) { S.money += m.gift.coins; ui.setMoney(S.money, true); sfx('coin'); } else { S.ing[m.gift.ing] = (S.ing[m.gift.ing] || 0) + m.gift.n; sfx('good'); ui.toast(`${iimg(m.gift.ing)}+${m.gift.n} ${ING[m.gift.ing].n.toLowerCase()}`, 'good'); } save(); });
+  letter([`Pan:`, m.text, m.gift.coins ? `(안에 신문지에 싼 코인 ${m.gift.coins}개가 들어 있어.)` : `(안에 ${ING[m.gift.ing].n} ${m.gift.n}개가 들어 있어.)`, `— ${N.n}`], '우체통 속 편지', () => { if (m.gift.coins) { S.money += m.gift.coins; ui.setMoney(S.money, true); sfx('coin'); } else { S.ing[m.gift.ing] = (S.ing[m.gift.ing] || 0) + m.gift.n; sfx('good'); ui.toast(`${iimg(m.gift.ing)}+${m.gift.n} ${ING[m.gift.ing].n.toLowerCase()}`, 'good'); } save(); });
 }
 function goalText() {
-  if (R.zone === 'huerta') { const ps = S.plots.filter((p, i) => p && (i < 8 || S.rw.bancales)), rd = ps.filter(p => p.r).length, dry = ps.filter(p => !p.r && !p.w).length; return [ps.length ? `Huerto: ${rd ? rd + ' para cosechar · ' : ''}${dry ? dry + ' por regar' : rd ? 'lo demás, regado' : 'todo regado. Crecerá esta noche'}` : 'Elige un bancal y siembra algo de la estación', XI.item[ps.find(p => p.r)?.c || 'fresa']]; }
-  if (R.fire < 0.3) return ['El fuego flojea: coge leña en la leñera (fuera, a la derecha del obrador) y échala al horno', XI.up.horno2];
-  { const oo = R.orders.find(x => x.out && !x.done); if (oo) return [`Lleva el encargo a casa de ${NEIGH[oo.who].n}: sigue la flecha`, ICON[oo.bread]]; const o = S.tut >= 7 && R.orders.find(x => !x.done && ordHave(x) >= x.n); if (o) return [`Encargo de ${NEIGH[o.who].n} listo: prepáralo en la pizarra de la entrada`, ICON[o.bread]]; }
-  if (S.tut < 7) return [['Ve a la mesa y prepara tu primera masa', ICON._masa], ['Lleva la masa a la fermentadora (el armario verde)', XI.up.fermenta], ['Cuando suba, llévala al horno', XI.up.horno2], ['Sácala cuando el pan de la barra esté en el dorado', ICON.barra], ['Deja el pan en el mostrador, por detrás', XI.up.bandeja], ['Atiende desde detrás del mostrador a quien venga', XI.face.lana.happy], ['Pide harina y levadura en la despensa: el colmado de Pipa', XI.ing.levadura]][S.tut];
+  if (R.zone === 'huerta') { const ps = S.plots.filter((p, i) => p && (i < 8 || S.rw.bancales)), rd = ps.filter(p => p.r).length, dry = ps.filter(p => !p.r && !p.w).length; return [ps.length ? `텃밭: ${rd ? '수확 ' + rd + ' · ' : ''}${dry ? '물 줄 것 ' + dry : rd ? '나머지는 물 줌' : '다 물 줌. 오늘 밤 자라'}` : '밭고랑을 골라 제철 작물을 심어', XI.item[ps.find(p => p.r)?.c || 'fresa']]; }
+  if (R.fire < 0.3) return ['불이 약해져: 장작 더미(공방 밖 오른쪽)에서 장작을 가져다 화덕에 넣어', XI.up.horno2];
+  { const oo = R.orders.find(x => x.out && !x.done); if (oo) return [`${NEIGH[oo.who].n} 댁에 주문 배달: 화살표를 따라가`, ICON[oo.bread]]; const o = S.tut >= 7 && R.orders.find(x => !x.done && ordHave(x) >= x.n); if (o) return [`${NEIGH[o.who].n} 주문 준비 완료: 입구 칠판에서 포장해`, ICON[o.bread]]; }
+  if (S.tut < 7) return [['작업대로 가서 첫 반죽을 해', ICON._masa], ['반죽을 발효기(초록 수납장)에 넣어', XI.up.fermenta], ['부풀면 화덕에 넣어', XI.up.horno2], ['바늘 게이지가 노란 구간일 때 꺼내', ICON.barra], ['빵을 진열대 뒤쪽에 올려', XI.up.bandeja], ['진열대 뒤에서 오는 손님을 응대해', XI.face.lana.happy], ['창고에서 밀가루와 이스트를 주문해: 피파의 잡화점', XI.ing.levadura]][S.tut];
   { const ft = freeTime(); if (ft) return [ft, ICON.hogaza]; }
-  if (S.fiesta) { const o = R.orders.find(x => !x.done && !x.late); return o ? [`Encargo de ${NEIGH[o.who].n}: ${o.n} ${BREADS[o.bread].pl}. Se entrega en la pizarra de la entrada`, ICON[o.bread]] : ['Migas ya tiene su Hornada. Sube tu renombre, llena la vitrina y la casa.', ICON.rosca]; }
-  if (S.recipes.includes('rosca')) return [`Ten 8 roscas en el mostrador al atardecer (${R.shelf.rosca?.length || 0} de 8)`, ICON.rosca];
+  if (S.fiesta) { const o = R.orders.find(x => !x.done && !x.late); return o ? [`${NEIGH[o.who].n} 주문: ${BREADS[o.bread].pl} ${o.n}개. 입구 칠판에서 포장해`, ICON[o.bread]] : ['미가스에 오나다가 열렸어. 명성을 쌓고 진열장과 집을 채워 봐.', ICON.rosca]; }
+  if (S.recipes.includes('rosca')) return [`해 질 녘까지 진열대에 로스카 8개 (${R.shelf.rosca?.length || 0}/8)`, ICON.rosca];
   const got = NEIGH_ORDER.filter(id => S.gave[id]).length, near = NEIGH_ORDER.filter(id => S.met[id] && !S.gave[id]).sort((a, b) => (S.pts[b] || 0) - (S.pts[a] || 0))[0];
-  if (near) { const hh = hearts(near), fav = NEIGH[near].favs.find(f => S.recipes.includes(f)); return [`Fichas: ${got} de 7. La más cerca, la de ${NEIGH[near].n} (♥ ${Math.min(hh, 2)} de 2)${hh >= 2 ? ': charla con él en la plaza' : fav ? `: sírvele ${BREADS[fav].n.toLowerCase()} bien hecha` .replace('hecha', BREADS[fav].art === 'una' ? 'hecha' : 'hecho') : ''}`, XI.face[near].happy]; }
-  return [`Gánate a los vecinos: ${got} de 7 fichas de la abuela`, ICON.hogaza];
+  if (near) { const hh = hearts(near), fav = NEIGH[near].favs.find(f => S.recipes.includes(f)); return [`카드: ${got}/7장. 가장 가까운 건 ${NEIGH[near].n}의 카드 (♥ ${Math.min(hh, 2)}/2)${hh >= 2 ? ': 광장에서 이야기해' : fav ? `: 잘 구운 ${BREADS[fav].n}을(를) 대접해` : ''}`, XI.face[near].happy]; }
+  return [`이웃의 마음을 얻어: 할머니의 카드 ${got}/7장`, ICON.hogaza];
 }
 
 // ---------- la radio del obrador ----------
@@ -1284,18 +1284,18 @@ const stOpen = (st) => !st.need || !!S.ach[st.need];
 /** Pone en el aire lo que marque el dial de la partida. */
 function applyRadio() { const r = S.radio; if (r.off) { setStation('off'); setTune(1, 0); return; } const a = radioAt(r.f, stOpen); if (a.st) { setStation(a.st.id, a.st.tracks); setTune(a.sig, 1 - a.sig); } else { setStation('none'); setTune(0, 1); } }
 function useRadio() {
-  if (R.zone || !(pan.z < 0.8 && Math.abs(pan.x) < 6.6)) return ui.toast('<kbd>R</kbd> La radio está en el obrador: desde aquí solo se la oye de lejos'), sfx('no');
-  if (R.carry) return ui.toast('Con las manos ocupadas no se gira un dial'), sfx('no');
+  if (R.zone || !(pan.z < 0.8 && Math.abs(pan.x) < 6.6)) return ui.toast('<kbd>R</kbd> 라디오는 공방에 있어: 여기선 멀리서 들릴 뿐'), sfx('no');
+  if (R.carry) return ui.toast('손에 든 게 있으면 다이얼을 못 돌려'), sfx('no');
   pan.goto = null; pan.yawTo = Math.atan2(RADIO_AT[0] - pan.x, RADIO_AT[2] - pan.z); burst('spark', ...RADIO_AT, 5);
   openRadio({ R: S.radio, isOpen: stOpen, apply: applyRadio, sfx, eve: R.time > 17.5 * 60, onClose: () => { checkLogros(); save(); } });
 }
 
 // ---------- quién lleva el obrador ----------
 const HEROES = [
-  { id: 'pan', n: 'Pan', sub: 'La nieta de la abuela Hogaza', look: PAN_LOOK, quote: '«El horno me habla. Y casi siempre tiene razón.»', tags: ['Tararea al amasar', 'Regala el primer pan', 'No para quieta'], seal: '¡ELEGIDA!', gest: ['wave', 'toss', 'spin', 'knead', 'joy'] },
-  { id: 'isart', n: 'Isart', sub: 'El nieto de la abuela Hogaza', look: ISART_LOOK, quote: '«Lo pruebo yo primero. Por control de calidad.»', tags: ['Madruga más que el gallo', 'Bautiza cada masa madre', 'Se ríe de sus chistes'], seal: '¡ELEGIDO!', gest: ['wave', 'hat', 'taste', 'knead', 'joy'] },
+  { id: 'pan', n: '팬', sub: '호가사 할머니의 손녀', look: PAN_LOOK, quote: '"화덕이 내게 말을 걸어. 그리고 거의 항상 맞아."', tags: ['반죽하며 콧노래', '첫 빵은 선물로', '가만히 못 있는'], seal: '선택!', gest: ['wave', 'toss', 'spin', 'knead', 'joy'] },
+  { id: 'isart', n: '이자르트', sub: '호가사 할머니의 손자', look: ISART_LOOK, quote: '"먼저 맛봐야지. 품질 관리라는 거야."', tags: ['닭보다 일찍 일어남', '발효종마다 이름 지어 줌', '자기 농담에 제일 웃음'], seal: '선택!', gest: ['wave', 'hat', 'taste', 'knead', 'joy'] },
 ];
-const heroTx = (() => { const T = [[/Querida Pan/g, 'Querido Isart'], [/mi niña/g, 'mi niño'], [/(, |¡|>|^)Pan(?=[!.?,:»<]|$)/g, '$1Isart'], [/despacha Pan/g, 'despacha Isart'], [/la nieta/g, 'el nieto'], [/\bhija\b/g, 'hijo'], [/chiquilla/g, 'chiquillo'], [/de niña/g, 'de niño'], [/Querida por/g, 'Querido por'], [/Amiga del/g, 'Amigo del'], [/Leñadora fina/g, 'Leñador fino'], [/Maestra panadera/g, 'Maestro panadero'], [/Maestra de/g, 'Maestro de'], [/Buena jefa/g, 'Buen jefe'], [/Jefa\b/g, 'Jefe'], [/jefa\b/g, 'jefe'], [/panadera a la que/g, 'panadero al que'], [/señora panadera/g, 'señor panadero'], [/la panadera/g, 'el panadero'], [/panadera/g, 'panadero'], [/más ligera/g, 'más ligero'], [/precio de amiga/g, 'precio de amigo']]; return (s) => { for (const [a, b] of T) s = s.replace(a, b); return s; }; })();
+const heroTx = (() => { const T = [[/(^|[\s>"'«「(])팬(?=[!.?,…~:;»<)」'"]|\s|$)/g, '$1이자르트'], [/손녀/g, '손자'], [/그녀/g, '그']]; return (s) => { for (const [a, b] of T) s = s.replace(a, b); return s; }; })();
 let PK = null;
 /** Selector de protagonista: cae la noche en la plaza, quien está bajo el foco da un paso al frente y hace de las suyas; el otro espera detrás, de brazos cruzados. */
 function startPick(i, onDone, onBack) {
@@ -1375,22 +1375,22 @@ function updatePlay(dt) {
   if (busy) { ui.prompt(null); pressE = false; return; }
   // amasado
   if (mode === 'knead') { updateKnead(dt); pressE = false; ui.prompt(null); return; }
-  if (R.autoBrb && R.carry?.stage !== 'order' && pan.z < 0.8 && Math.abs(pan.x) < 6.6) { R.autoBrb = false; setBrb(false); ui.toast('Cartel fuera: ¡abierto otra vez!'); }
+  if (R.autoBrb && R.carry?.stage !== 'order' && pan.z < 0.8 && Math.abs(pan.x) < 6.6) { R.autoBrb = false; setBrb(false); ui.toast('팻말 거뒀어: 다시 오픈!'); }
   // reloj
   R.time += dt * MIN_PER_SEC; ui.setTime(R.time);
-  if (!R.open && R.time >= T_OPEN) { R.open = true; sfx('bell'); ui.float('¡Abierto!', -7.4, 3.2, 1.5, 'star'); }
+  if (!R.open && R.time >= T_OPEN) { R.open = true; sfx('bell'); ui.float('오픈!', -7.4, 3.2, 1.5, 'star'); }
   if (R.time > 17.5 * 60) music('eve');
   // fermentadora y horno
   R.fermOpen = Math.max(0, (R.fermOpen || 0) - dt); updateTweens(dt);
-  R.ferm.forEach((b, i) => { const led = W.fermLed[i]; if (!b) { led.emissive.set('#000000'); led.color.set('#6a6a6a'); return; } led.color.set(b.t >= b.need ? '#7bd389' : '#ffd166'); led.emissive.set(b.t >= b.need ? '#3fdc6a' : '#ffb020'); led.emissiveIntensity = b.t >= b.need ? 1.6 + Math.sin(tSec * 8) * 0.8 : 0.9; const was = b.t >= b.need; b.t += dt; const f = Math.min(1, b.t / b.need); const it = W.fermSlots[i].holder.children[0]?.userData.items; if (it) for (const d of it) { const k = 1 + f * 0.3; d.scale.set(k * 0.9, (1 + f * 0.55) * 0.9, k * 0.9); } if (!was && b.t >= b.need) { sfx('ding'); burst('steam', 3.0, W.fermSlots[i].p[1] + 0.3, -4.95, 5); ui.toast(`${img(b.id)}La masa de ${BREADS[b.id].n.toLowerCase()} ha subido`, 'good'); } });
+  R.ferm.forEach((b, i) => { const led = W.fermLed[i]; if (!b) { led.emissive.set('#000000'); led.color.set('#6a6a6a'); return; } led.color.set(b.t >= b.need ? '#7bd389' : '#ffd166'); led.emissive.set(b.t >= b.need ? '#3fdc6a' : '#ffb020'); led.emissiveIntensity = b.t >= b.need ? 1.6 + Math.sin(tSec * 8) * 0.8 : 0.9; const was = b.t >= b.need; b.t += dt; const f = Math.min(1, b.t / b.need); const it = W.fermSlots[i].holder.children[0]?.userData.items; if (it) for (const d of it) { const k = 1 + f * 0.3; d.scale.set(k * 0.9, (1 + f * 0.55) * 0.9, k * 0.9); } if (!was && b.t >= b.need) { sfx('ding'); burst('steam', 3.0, W.fermSlots[i].p[1] + 0.3, -4.95, 5); ui.toast(`${img(b.id)}${BREADS[b.id].n} 반죽이 다 부풀었어`, 'good'); } });
   if (R.fermG) { const any = R.ferm.some(x => x); R.fermG.style.visibility = any ? 'visible' : 'hidden'; R.ferm.forEach((b, i) => { const e = R.fermG.querySelectorAll('.fb')[i]; e.className = 'fb' + (b ? (b.t >= b.need ? ' ok' : ' on') : ''); e.firstChild.style.transform = `scale(${b ? 0.25 + Math.min(1, b.t / b.need) * 0.75 : 0})`; }); }
   const bakingNow = R.oven.some(x => x); R.fire = Math.max(S.day < 3 ? 0.6 : 0, R.fire - dt * (bakingNow ? 0.004 : 0.0006) / (1 + trk('lena') * 0.12)); const heat = R.fire < 0.12 ? 0.25 : 0.6 + R.fire * 0.6;
   if (R.fireG) { R.fireG.querySelector('i').style.height = (R.fire * 100) + '%'; R.fireG.classList.toggle('low', R.fire < 0.25); R.fireG.style.opacity = R.fire < 0.3 || R.carry?.stage === 'wood' || Math.hypot(pan.x - 5.1, pan.z + 3.6) < 2.6 ? 1 : 0; }
-  if (R.spare > 0 && R.fire < 0.5) { R.spare--; refreshSpare(); R.fire = Math.min(1, R.fire + 0.4); R.fireWarn = false; sfx('fire'); burst('spark', 5.1, 1.5, -4.3, 14, { color: 0xffa040 }); ui.float('El tronco de reserva, al fuego', 5.1, 2.6, -4.3, 'star'); }
-  if (R.fire < 0.2 && !R.fireWarn) { R.fireWarn = true; ui.toast('El fuego del horno flojea. Hay leña en la leñera, fuera a la derecha.'); sfx('no'); }
+  if (R.spare > 0 && R.fire < 0.5) { R.spare--; refreshSpare(); R.fire = Math.min(1, R.fire + 0.4); R.fireWarn = false; sfx('fire'); burst('spark', 5.1, 1.5, -4.3, 14, { color: 0xffa040 }); ui.float('예비 통나무, 불속으로', 5.1, 2.6, -4.3, 'star'); }
+  if (R.fire < 0.2 && !R.fireWarn) { R.fireWarn = true; ui.toast('화덕 불이 약해져. 밖 오른쪽 장작 더미에 장작이 있어.'); sfx('no'); }
   if (W.axe.userData.t > 0) { W.axe.userData.t -= dt; W.axe.rotation.z = 0.5 - Math.sin(Math.max(0, W.axe.userData.t) / 0.25 * Math.PI) * 1.3; }
   R.oven.forEach((b, i) => {
-    if (!b) return; const t0 = b.t; b.t += dt * heat * (b.t < BAKE.gold0 ? (1 + trk('horno') * 0.08) * (1 + (S.pm || 0) * 0.04) : 1); b.g.querySelector('.ndl').style.transform = `rotate(${-135 + Math.min(1, b.t / BAKE.burnt) * 270}deg)`; const st = b.t < BAKE.gold0 ? '' : b.t <= BAKE.gold1 ? '¡ya!' : b.t < BAKE.burnt ? '¡ay!' : ''; const sp = b.g.querySelector('b'); if (sp.textContent !== st) sp.textContent = st;
+    if (!b) return; const t0 = b.t; b.t += dt * heat * (b.t < BAKE.gold0 ? (1 + trk('horno') * 0.08) * (1 + (S.pm || 0) * 0.04) : 1); b.g.querySelector('.ndl').style.transform = `rotate(${-135 + Math.min(1, b.t / BAKE.burnt) * 270}deg)`; const st = b.t < BAKE.gold0 ? '' : b.t <= BAKE.gold1 ? '지금!' : b.t < BAKE.burnt ? '이런!' : ''; const sp = b.g.querySelector('b'); if (sp.textContent !== st) sp.textContent = st;
     b.g.classList.toggle('ready', b.t >= BAKE.gold0 && b.t <= BAKE.gold1); b.g.classList.toggle('late', b.t > BAKE.gold1);
     if (t0 < BAKE.gold0 && b.t >= BAKE.gold0) { sfx('ding'); burst('steam', W.ovenSlots[i].p[0], W.ovenSlots[i].p[1] + 0.4, W.ovenSlots[i].p[2] + 0.5, 6); }
     if (b.t > BAKE.gold1 - 2.5 && b.t < BAKE.burnt && Math.floor(b.t * 2) !== Math.floor(t0 * 2)) sfx('tick');
@@ -1399,11 +1399,11 @@ function updatePlay(dt) {
   updateCustomers(dt);
   // ambiente
   if (R.weather === 'lluvia' && !R.inHome) for (let i = 0; i < 14; i++) { const x = camTarget.x - 15 + Math.random() * 30, z = camTarget.z - 13 + Math.random() * 18; if (!(Math.abs(x) < 7.0 && z > -6.6 && z < 0.9)) burst('rain', x + 1.2, 9, z, 1); }
-  for (const o of R.orders) if (!o.done && !o.late && R.time > o.by * 60) { o.late = true; drawOrders(); ui.toast(`${face(o.who, 'sad')} Se pasó la hora del encargo de ${NEIGH[o.who].n}. Aún puedes entregarlo, a media paga`); } watchOrders();
+  for (const o of R.orders) if (!o.done && !o.late && R.time > o.by * 60) { o.late = true; drawOrders(); ui.toast(`${face(o.who, 'sad')} ${NEIGH[o.who].n} 주문 시간이 지났어. 반액으로라도 배달할 수 있어`); } watchOrders();
   { const fxk = season().fx; R.fxT -= dt; if (fxk && R.fxT < 0 && !R.inHome && R.weather !== 'lluvia') { R.fxT = fxk === 'snow' ? 0.05 : 0.5; const x = camTarget.x - 14 + Math.random() * 28, z = camTarget.z - 11 + Math.random() * 18; if (!(Math.abs(x) < 7 && z > -6.6 && z < 0.9)) burst(fxk === 'snow' ? 'snow' : 'leaf', x, fxk === 'snow' ? 7 : 3.5 + Math.random() * 2, z, 1, { color: fxk === 'petal' ? 0xffc2d4 : [0xe9a03b, 0xd9714e, 0xf2c14e][Math.floor(Math.random() * 3)] }); } }
   if (R.weather === 'viento') { R.leafT -= dt; if (R.leafT < 0) { R.leafT = 0.25; burst('leaf', camTarget.x - 12 + Math.random() * 8, 3 + Math.random() * 3, camTarget.z - 4 + Math.random() * 10, 1, { color: [0xffb7c9, 0xffd98a, 0xb9e38a][Math.floor(Math.random() * 3)] }); } }
   // ratos muertos: la primera vez que no hay nada que hacer, se enseña a dejar correr el reloj
-  { const idle = R.open && !pan.speed && !R.carry && !R.zone && !R.cust.some(c => c.st === 'wait' || c.st === 'toSlot') && !R.oven.some(x => x); R.idleT = idle ? R.idleT + dt / (ffOn ? FF : 1) : 0; if (R.idleT > 20 && !S.ffTip && S.tut >= 5 && !ffOn) { S.ffTip = 1; sfx('ding'); ui.toast('<kbd>F</kbd> ¿Un rato muerto? Mantén F, o el reloj de arriba, y las horas corren hasta que pase algo', 'good'); } }
+  { const idle = R.open && !pan.speed && !R.carry && !R.zone && !R.cust.some(c => c.st === 'wait' || c.st === 'toSlot') && !R.oven.some(x => x); R.idleT = idle ? R.idleT + dt / (ffOn ? FF : 1) : 0; if (R.idleT > 20 && !S.ffTip && S.tut >= 5 && !ffOn) { S.ffTip = 1; sfx('ding'); ui.toast('<kbd>F</kbd> 할 일 없는 시간? F를 누르고 있거나 위 시계를 누르면 뭔가 생길 때까지 시간이 빨리 가', 'good'); } }
   // acción
   if (R.chopping) { updateChop(dt); ui.prompt(null); cur = null; const gg = goalText(); ui.setGoal(gg[0], gg[1]); return; }
   if (R.fishing) { updateFish(dt); ui.prompt(null); cur = null; marker.visible = false; return; }
@@ -1414,7 +1414,7 @@ function updatePlay(dt) {
   if (cur?.cust && cur.cust !== lastCust) cur.cust.ch.pop(2); lastCust = cur?.cust || null;
   if (cur) {
     const ok = cur.ok !== false, run = () => { eBuf = 0; holdT = 0; if (cur.st && cur.fn !== openRecipes) { pan.goto = { x: cur.st.x, z: cur.st.z, yaw: cur.st.yaw }; } if (cur.face != null) pan.yawTo = cur.face; cur.fn(); };
-    if (cur.hold && ok) { const down = keys.has('e') || keys.has(' ') || keys.has('enter') || joy.e; holdT = down ? holdT + dt / 0.8 : Math.max(0, holdT - dt * 3); if (down && Math.floor(holdT * 8) !== Math.floor((holdT - dt / 0.8) * 8)) sfx('tick'); ui.prompt(cur.text + ' (mantén)', cur.pos, true, Math.min(1, holdT)); if (holdT >= 1) run(); }
+    if (cur.hold && ok) { const down = keys.has('e') || keys.has(' ') || keys.has('enter') || joy.e; holdT = down ? holdT + dt / 0.8 : Math.max(0, holdT - dt * 3); if (down && Math.floor(holdT * 8) !== Math.floor((holdT - dt / 0.8) * 8)) sfx('tick'); ui.prompt(cur.text + ' (길게 눌러)', cur.pos, true, Math.min(1, holdT)); if (holdT >= 1) run(); }
     else { holdT = 0; ui.prompt(cur.text, cur.pos, ok); if (ok ? eBuf > 0 : pressE) run(); }
     marker.visible = ok; marker.position.set(cur.pos[0], cur.pos[1] - 0.52 + Math.sin(tSec * 6) * 0.05, cur.pos[2]); marker.rotation.y = tSec * 2;
   } else { ui.prompt(null); holdT = 0; marker.visible = false; }
@@ -1428,8 +1428,8 @@ function updatePlay(dt) {
 function ffWhy() {
   if (mode !== 'play' || !R || R.ended || ui.modalOpen || ui.dialogOpen || R.decor || R.chopping || R.fishing || R.till) return 'x';
   if (pan.speed > 0.2 || pan.goto || pan.moveTo) return 'x';
-  if (R.slots.some(c => c && (c.st === 'wait' || c.st === 'toSlot')) && !R.brb) return 'Hay gente esperando en el mostrador';
-  if (R.oven.some(b => b && b.t >= BAKE.gold0 - 1.2)) return 'El pan está a punto: ¡al horno!';
+  if (R.slots.some(c => c && (c.st === 'wait' || c.st === 'toSlot')) && !R.brb) return '진열대에 기다리는 손님이 있어';
+  if (R.oven.some(b => b && b.t >= BAKE.gold0 - 1.2)) return '빵이 다 됐어: 화덕으로!';
   if (R.time >= T_CLOSE - 12) return 'x';
   return '';
 }
@@ -1462,7 +1462,7 @@ function frame(dt) {
     audioScene({ free, inside: inside && !z, home: !!R?.inHome, zone: z, rain: R?.weather === 'lluvia', wind: R?.weather === 'viento', night: light.night, fire: R?.fire, doorD: Math.hypot(pan.x, pan.z - 0.9), ovenD: town ? Math.hypot(pan.x - 5.1, pan.z + 4.3) : null, fountainD: town && S.up.fuente ? Math.hypot(pan.x - W.fountainPos[0], pan.z - W.fountainPos[1]) : null, riverD: z === 'rio' ? 2.5 : town ? Math.hypot(pan.x - W.travel.rio[0], pan.z - W.travel.rio[1]) + 3 : null });
     if (radio && town && inside && !S.radio?.off && mode === 'play') { radio.t = (radio.t || 3) - dt; radio.g.rotation.z = Math.sin(tSec * 9) * 0.03; if (radio.t < 0) { radio.t = 5 + Math.random() * 5; emote([RADIO_AT[0], RADIO_AT[1] + 0.55, RADIO_AT[2]], pick(['♪', '♫', '♪'])); } } else if (radio) radio.g.rotation.z = 0; }
   if (R && mode === 'play' && !R.inHome) { frame.amb = (frame.amb || 2) - dt; if (frame.amb < 0) { frame.amb = 0.25 + Math.random() * 0.5; const outside = pan.z > 0.9 || Math.abs(pan.x) > 6.8; if (outside && R.weather !== 'lluvia' && light.night < 0.5 && Math.random() < 0.3) ambient('chirp'); if (Math.hypot(pan.x - 5.1, pan.z + 3.8) < 4 && Math.random() < 0.45 + R.fire * 0.4) ambient('crackle'); if (S.up.fuente && Math.hypot(pan.x + 10.2, pan.z - 7) < 5) ambient('water'); } }
-  updateLife(dt, tSec, pan, { rain: R?.weather === 'lluvia', night: light.night > 0.6 || (R && season().n === 'invierno'), onFlush: () => sfx('whoosh') });
+  updateLife(dt, tSec, pan, { rain: R?.weather === 'lluvia', night: light.night > 0.6 || (R && season().n === '겨울'), onFlush: () => sfx('whoosh') });
   updateParticles(dt); ui.update();
 }
 let last = performance.now();
@@ -1482,7 +1482,7 @@ function boot() {
   scene.add(pan.root, marker, guide); initLife();
   addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase(); if (k === 'tab') e.preventDefault(); if (e.repeat) return; initAudio(); resumeAudio();
-    if (k === 'm') return ui.toast(toggleMute() ? 'Sin sonido' : 'Con sonido');
+    if (k === 'm') return ui.toast(toggleMute() ? '소리 끔' : '소리 켬');
     if (ui.dialogOpen) { if (k === 'e' || k === ' ' || k === 'enter') ui.dlgNext?.(); return; }
     if (ui.modalOpen) { if (k === 'escape') return ui.closeModal(); ui.onKey?.(k); return; }
     keys.add(k); if (mode === 'score') return scoreKey(k); if (mode === 'knead') return kneadKey(k); if (R?.decor && mode === 'play') return decorKey(k);
@@ -1525,8 +1525,8 @@ function boot() {
 
   saves.migrate();
   const begin = (i, s) => {
-    slot = i; saves.setCur(i); S = s || fresh(); S.name ||= saves.defName(i); S.look ||= {}; S.radio ||= { f: 89.3, off: false, found: { migas: 1 }, last: 'migas' }; applyRadio(); S.hero ||= 'pan'; ui.tx = S.hero === 'isart' ? heroTx : null; W.homeSign?.(S.hero === 'isart' ? 'Isart' : 'Pan'); S.own ||= {}; for (const sl of WEAR_ORDER) if (S.look[sl] && WEAR[sl].items.some(x => x[0] === S.look[sl])) S.own[sl + ':' + S.look[sl]] = 1; if (Object.keys(S.look).length || S.hero === 'isart') rebuildPan(); S.build ||= []; S.baked ||= {}; S.wood ??= 6; S.lata ??= 0; S.home ||= {}; S.sup ||= {}; S.tr ||= {}; S.staff ||= {}; S.hornadas ??= 0; S.bond ||= {}; S.ach ||= {}; S.cnt ||= {}; S.look ||= {}; S.story ||= {}; S.homePos ||= {}; S.pm ??= 0; S.ayer ||= []; S.years ??= 0; S.style ||= 'miel'; vidaDefaults(S); applyUpgrades(); cam.yawTo = 0; cam.pitchTo = 0; cam.zoomTo = 0.72;
-    if (!S.intro) { S.intro = true; mode = 'letter'; R = null; music('title'); pan.x = 1.6; pan.z = -2.6; letter(CARTA, 'Una carta dentro del horno', () => { startDay(true); ui.dayTitle('Día 1', 'lunes · el horno vuelve a encenderse'); sfx('day'); }); }
+    slot = i; saves.setCur(i); S = s || fresh(); S.name ||= saves.defName(i); S.look ||= {}; S.radio ||= { f: 89.3, off: false, found: { migas: 1 }, last: 'migas' }; applyRadio(); S.hero ||= 'pan'; ui.tx = S.hero === 'isart' ? heroTx : null; W.homeSign?.(S.hero === 'isart' ? '이자르트' : '팬'); S.own ||= {}; for (const sl of WEAR_ORDER) if (S.look[sl] && WEAR[sl].items.some(x => x[0] === S.look[sl])) S.own[sl + ':' + S.look[sl]] = 1; if (Object.keys(S.look).length || S.hero === 'isart') rebuildPan(); S.build ||= []; S.baked ||= {}; S.wood ??= 6; S.lata ??= 0; S.home ||= {}; S.sup ||= {}; S.tr ||= {}; S.staff ||= {}; S.hornadas ??= 0; S.bond ||= {}; S.ach ||= {}; S.cnt ||= {}; S.look ||= {}; S.story ||= {}; S.homePos ||= {}; S.pm ??= 0; S.ayer ||= []; S.years ??= 0; S.style ||= 'miel'; vidaDefaults(S); applyUpgrades(); cam.yawTo = 0; cam.pitchTo = 0; cam.zoomTo = 0.72;
+    if (!S.intro) { S.intro = true; mode = 'letter'; R = null; music('title'); pan.x = 1.6; pan.z = -2.6; letter(CARTA, '화덕 안의 편지', () => { startDay(true); ui.dayTitle('1일차', '월요일 · 화덕에 다시 불을 붙여'); sfx('day'); }); }
     else { startDay(); loadMid(); setTimeout(awayReport, 1200); }
   };
   if (TEST) { S = fresh(); vidaDefaults(S); S.intro = true; if (Q.has('rich')) { S.money = 3000; S.rep = 700; S.recipes = BREAD_ORDER.filter(x => x !== 'rosca'); NEIGH_ORDER.forEach(id => { S.met[id] = true; S.pts[id] = 20; S.gave[id] = true; }); S.tut = 7; S.roscaLetter = true; S.recipes.push('rosca'); for (const k in ING) S.ing[k] = 40; if (Q.has('up')) UPG_ORDER.forEach(id => S.up[id] = true); S.day = Number(Q.get('day') || 5); } applyUpgrades(); cam.zoom = cam.zoomTo = 0.72; startDay(true); frame.snap = true; }
@@ -1560,4 +1560,4 @@ function boot() {
   if (!TEST) requestAnimationFrame(loop); else { frame(1 / 30); render(); }
   const bt = document.getElementById('boot'); bt.classList.add('out'); setTimeout(() => bt.remove(), 600);
 }
-Promise.race([Promise.all([document.fonts.load('800 20px "Baloo 2"'), document.fonts.load('20px "Patrick Hand"')]), new Promise(r => setTimeout(r, 2500))]).then(() => requestAnimationFrame(() => requestAnimationFrame(boot)));
+Promise.race([Promise.all([document.fonts.load('800 20px "Baloo 2"'), document.fonts.load('20px "Patrick Hand"'), document.fonts.load('20px "Jua"'), document.fonts.load('20px "Gaegu"')]), new Promise(r => setTimeout(r, 2500))]).then(() => requestAnimationFrame(() => requestAnimationFrame(boot)));
